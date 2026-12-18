@@ -1,0 +1,194 @@
+"""Players, single games, transcripts and round-robin tournaments."""
+
+import random
+import time
+
+from .board import HexBoard, RED, BLUE, COLOR_NAMES, cell_name
+from .mcts import MCTS
+
+
+class RandomPlayer(object):
+    """Plays a uniformly random legal move."""
+
+    def __init__(self, seed=None):
+        self.rng = random.Random(seed)
+        self.name = "random"
+
+    def choose(self, board):
+        return self.rng.choice(board.legal_moves())
+
+    def describe(self, board, move):
+        return ""
+
+
+class MCTSPlayer(object):
+    """Wraps :class:`hexmcts.mcts.MCTS` as a player."""
+
+    def __init__(self, iterations=1000, c=1.0, seed=None, name=None):
+        self.engine = MCTS(iterations=iterations, c=c, seed=seed)
+        self.name = name or ("mcts:%d" % iterations if c == 1.0
+                             else "mcts:%d:c=%g" % (iterations, c))
+        self._last = None
+
+    def choose(self, board):
+        self._last = self.engine.search(board)
+        return self._last.move
+
+    def describe(self, board, move):
+        r = self._last
+        if r is None or r.iterations == 0:
+            return "winning move"
+        return "%d playouts, est. win %.0f%%" % (r.iterations, 100 * r.win_rate)
+
+
+def parse_agent(spec, seed=None):
+    """Build a player from a spec string.
+
+    ``random``, ``mcts:2000`` or ``mcts:2000:c=0.5`` (exploration constant).
+    """
+    parts = spec.strip().lower().split(":")
+    kind = parts[0]
+    if kind == "random" and len(parts) == 1:
+        return RandomPlayer(seed)
+    if kind == "mcts":
+        iterations = int(parts[1]) if len(parts) > 1 and parts[1] else 1000
+        c = 1.0
+        for extra in parts[2:]:
+            key, _, value = extra.partition("=")
+            if key != "c" or not value:
+                raise ValueError("unknown MCTS option %r in %r" % (extra, spec))
+            c = float(value)
+        player = MCTSPlayer(iterations, c, seed)
+        player.name = spec.strip()
+        return player
+    raise ValueError("unknown agent spec %r (use random, mcts:N or mcts:N:c=X)" % spec)
+
+
+class GameRecord(object):
+    """Everything needed to replay and report one game."""
+
+    def __init__(self, size, red_name, blue_name, moves, notes, winner, seconds):
+        self.size = size
+        self.red_name = red_name
+        self.blue_name = blue_name
+        self.moves = moves
+        self.notes = notes
+        self.winner = winner
+        self.seconds = seconds
+
+    @property
+    def winner_name(self):
+        return self.red_name if self.winner == RED else self.blue_name
+
+    def final_board(self):
+        return HexBoard.from_moves(self.size, self.moves)
+
+    def transcript(self):
+        """Plain-text transcript: header, numbered moves and final board."""
+        lines = ["%dx%d Hex: %s (red, left-right) vs %s (blue, top-bottom)"
+                 % (self.size, self.size, self.red_name, self.blue_name)]
+        for i, (move, note) in enumerate(zip(self.moves, self.notes)):
+            color = "red " if i % 2 == 0 else "blue"
+            line = "%3d. %s %-4s" % (i + 1, color, cell_name(self.size, move))
+            if note:
+                line += "  (%s)" % note
+            lines.append(line.rstrip())
+        lines.append(self.final_board().ascii())
+        lines.append("winner: %s (%s) after %d moves, %.2fs"
+                     % (COLOR_NAMES[self.winner], self.winner_name,
+                        len(self.moves), self.seconds))
+        return "\n".join(lines)
+
+
+def play_game(red, blue, size=7, on_move=None):
+    """Play ``red`` against ``blue`` to completion; return a GameRecord."""
+    board = HexBoard(size)
+    notes = []
+    start = time.time()
+    while not board.winner:
+        player = red if board.to_move == RED else blue
+        move = player.choose(board)
+        notes.append(player.describe(board, move))
+        board.play(move)
+        if on_move is not None:
+            on_move(board, move)
+    return GameRecord(size, red.name, blue.name, list(board.moves), notes,
+                      board.winner, time.time() - start)
+
+
+def game_seed(base_seed, pair_index, game_index, slot):
+    """Deterministic per-game, per-player seed."""
+    return ((base_seed * 1000003 + pair_index) * 10007 + game_index) * 2 + slot
+
+
+class Standing(object):
+    def __init__(self, name):
+        self.name = name
+        self.wins = 0
+        self.games = 0
+        self.red_wins = 0
+        self.red_games = 0
+
+    @property
+    def win_rate(self):
+        return self.wins / self.games if self.games else 0.0
+
+
+def round_robin(agent_specs, size=5, games_per_pair=10, seed=0, on_game=None):
+    """Every pair of agents plays ``games_per_pair`` games, colours alternating.
+
+    Returns ``(standings, pair_results, records)`` where ``standings`` maps
+    agent name -> :class:`Standing`, ``pair_results`` maps
+    ``(a, b) -> wins of a against b`` and ``records`` lists every GameRecord.
+    """
+    names = [s.strip() for s in agent_specs]
+    if len(set(names)) != len(names):
+        raise ValueError("agent specs must be unique")
+    standings = {name: Standing(name) for name in names}
+    pair_results = {}
+    records = []
+    pair_index = 0
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            a, b = names[i], names[j]
+            pair_results[(a, b)] = 0
+            pair_results[(b, a)] = 0
+            for g in range(games_per_pair):
+                a_is_red = g % 2 == 0
+                pa = parse_agent(a, game_seed(seed, pair_index, g, 0))
+                pb = parse_agent(b, game_seed(seed, pair_index, g, 1))
+                red, blue = (pa, pb) if a_is_red else (pb, pa)
+                rec = play_game(red, blue, size)
+                records.append(rec)
+                winner = rec.winner_name
+                loser = rec.blue_name if winner == rec.red_name else rec.red_name
+                pair_results[(winner, loser)] += 1
+                for name, color in ((rec.red_name, RED), (rec.blue_name, BLUE)):
+                    st = standings[name]
+                    st.games += 1
+                    if color == RED:
+                        st.red_games += 1
+                    if rec.winner == color:
+                        st.wins += 1
+                        if color == RED:
+                            st.red_wins += 1
+                if on_game is not None:
+                    on_game(rec)
+            pair_index += 1
+    return standings, pair_results, records
+
+
+def format_table(names, standings, pair_results):
+    """Cross table: row agent's wins against column agent, plus totals."""
+    width = max(10, max(len(n) for n in names) + 2)
+    header = "".ljust(width) + "".join(n.rjust(width) for n in names) + "   total   win%"
+    lines = [header]
+    for a in names:
+        row = a.ljust(width)
+        for b in names:
+            cell = "-" if a == b else str(pair_results.get((a, b), 0))
+            row += cell.rjust(width)
+        st = standings[a]
+        row += "  %3d/%-3d %5.1f%%" % (st.wins, st.games, 100 * st.win_rate)
+        lines.append(row)
+    return "\n".join(lines)

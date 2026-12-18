@@ -1,0 +1,171 @@
+"""Monte-Carlo tree search (UCT) for Hex.
+
+Each iteration runs the four classic phases:
+
+1. **Selection** - descend from the root, picking the child that maximises
+   the UCB1 score ``w/n + c * sqrt(ln N / n)`` until reaching a node with
+   untried moves.
+2. **Expansion** - add one child for a random untried move.
+3. **Simulation** - finish the game with a uniformly random playout.
+4. **Backpropagation** - credit the winner along the path.
+
+Hex has a property that makes playouts cheap: the game can never end in a
+draw, and playing on after one side has connected never changes who won.
+So a random playout is equivalent to randomly assigning the remaining
+empty cells (alternating colours) and asking which side owns a winning
+chain on the *full* board - one shuffle plus one flood fill, no per-move
+win checks.  The same property lets the tree ignore terminal states: the
+winner of the fully filled board is the winner of the game.
+"""
+
+import math
+import random
+import time
+
+from .board import EMPTY, RED, BLUE, full_board_winner, neighbor_table, other
+
+
+class Node(object):
+    __slots__ = ("move", "parent", "player", "children", "untried", "wins", "visits")
+
+    def __init__(self, move, parent, player, untried):
+        self.move = move          # cell played to reach this node (None at root)
+        self.parent = parent
+        self.player = player      # colour that played ``move``
+        self.children = []
+        self.untried = untried    # shuffled list of moves not yet expanded
+        self.wins = 0.0
+        self.visits = 0
+
+    def win_rate(self):
+        return self.wins / self.visits if self.visits else 0.0
+
+
+class SearchResult(object):
+    """Outcome of one search: chosen move plus per-move statistics."""
+
+    def __init__(self, move, iterations, elapsed, children):
+        self.move = move
+        self.iterations = iterations
+        self.elapsed = elapsed
+        # list of (move, visits, win_rate) sorted by visits, descending
+        self.children = children
+
+    @property
+    def win_rate(self):
+        for move, visits, rate in self.children:
+            if move == self.move:
+                return rate
+        return 0.0
+
+    def __repr__(self):
+        return "SearchResult(move=%r, iterations=%d, win_rate=%.3f)" % (
+            self.move, self.iterations, self.win_rate)
+
+
+class MCTS(object):
+    """UCT searcher.
+
+    Parameters
+    ----------
+    iterations:
+        Number of playouts (tree iterations) per move.
+    c:
+        Exploration constant in the UCB1 formula.
+    seed:
+        Seed for the private ``random.Random`` instance (``None`` = random).
+    time_limit:
+        Optional wall-clock cap in seconds; the search stops early if hit.
+    """
+
+    def __init__(self, iterations=1000, c=1.0, seed=None, time_limit=None):
+        if iterations < 1:
+            raise ValueError("iterations must be >= 1")
+        self.iterations = iterations
+        self.c = c
+        self.rng = random.Random(seed)
+        self.time_limit = time_limit
+
+    def search(self, board):
+        """Return a :class:`SearchResult` for the side to move on ``board``."""
+        if board.winner:
+            raise ValueError("cannot search a finished game")
+        legal = board.legal_moves()
+        if not legal:
+            raise ValueError("no legal moves")
+        rng = self.rng
+        n = board.n
+        size = n * n
+        neighbors = neighbor_table(n)
+        c = self.c
+        root_cells = board.cells
+        root_player = other(board.to_move)  # the side that "moved into" root
+
+        untried = list(legal)
+        rng.shuffle(untried)
+        root = Node(None, None, root_player, untried)
+
+        # A move that wins on the spot needs no search.
+        for move in legal:
+            trial = board.copy()
+            if trial.play(move):
+                return SearchResult(move, 0, 0.0, [(move, 0, 1.0)])
+
+        start = time.time()
+        done = 0
+        for done in range(1, self.iterations + 1):
+            node = root
+            cells = list(root_cells)
+            to_move = board.to_move
+
+            # 1. selection
+            while not node.untried and node.children:
+                log_n = math.log(node.visits)
+                best, best_score = None, -1.0
+                for child in node.children:
+                    score = (child.wins / child.visits
+                             + c * math.sqrt(log_n / child.visits))
+                    if score > best_score:
+                        best, best_score = child, score
+                node = best
+                cells[node.move] = to_move
+                to_move = BLUE if to_move == RED else RED
+
+            # 2. expansion
+            if node.untried:
+                move = node.untried.pop()
+                cells[move] = to_move
+                child_untried = [i for i in range(size) if cells[i] == EMPTY]
+                rng.shuffle(child_untried)
+                child = Node(move, node, to_move, child_untried)
+                node.children.append(child)
+                node = child
+                to_move = BLUE if to_move == RED else RED
+
+            # 3. simulation: random fill of the remaining cells
+            empties = [i for i in range(size) if cells[i] == EMPTY]
+            rng.shuffle(empties)
+            color = to_move
+            for cell in empties:
+                cells[cell] = color
+                color = BLUE if color == RED else RED
+            winner = full_board_winner(n, cells, neighbors)
+
+            # 4. backpropagation
+            while node is not None:
+                node.visits += 1
+                if node.player == winner:
+                    node.wins += 1.0
+                node = node.parent
+
+            if self.time_limit is not None and time.time() - start > self.time_limit:
+                break
+
+        elapsed = time.time() - start
+        stats = sorted(((ch.move, ch.visits, ch.win_rate()) for ch in root.children),
+                       key=lambda t: (-t[1], t[0]))
+        best_move = stats[0][0]
+        return SearchResult(best_move, done, elapsed, stats)
+
+    def choose(self, board):
+        return self.search(board).move

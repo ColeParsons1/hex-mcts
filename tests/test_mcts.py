@@ -1,0 +1,77 @@
+"""MCTS behaviour: legality, tactics, determinism and strength."""
+
+import time
+import unittest
+
+from hexmcts.board import HexBoard, RED, BLUE
+from hexmcts.game import round_robin, parse_agent, play_game, RandomPlayer, MCTSPlayer
+from hexmcts.mcts import MCTS
+
+
+class MCTSTests(unittest.TestCase):
+    def test_returns_legal_move(self):
+        b = HexBoard(5)
+        b.play(12)
+        r = MCTS(iterations=200, seed=1).search(b)
+        self.assertIn(r.move, b.legal_moves())
+        self.assertEqual(r.iterations, 200)
+        self.assertEqual(sum(v for _, v, _ in r.children), 200)
+
+    def test_takes_immediate_win(self):
+        b = HexBoard.from_rows(["....", "RRR.", "BB..", "B..."], to_move=RED)
+        r = MCTS(iterations=50, seed=0).search(b)
+        self.assertIn(r.move, (3, 7))  # d1 and d2 both complete the chain
+        self.assertEqual(b.copy().play(r.move), RED)
+        self.assertEqual(r.iterations, 0)  # found before any playout
+
+    def test_blocks_immediate_loss(self):
+        # Blue threatens to finish the b-column at b4; red must block.
+        b = HexBoard.from_rows([".B..", ".B.R", ".B..", "R..."], to_move=RED)
+        r = MCTS(iterations=3000, seed=2).search(b)
+        self.assertEqual(r.move, 3 * 4 + 1)
+
+    def test_seeded_search_is_deterministic(self):
+        b = HexBoard(5)
+        a = MCTS(iterations=500, seed=9).search(b)
+        c = MCTS(iterations=500, seed=9).search(b)
+        self.assertEqual(a.move, c.move)
+        self.assertEqual(a.children, c.children)
+
+    def test_rejects_finished_game(self):
+        b = HexBoard.from_rows(["RR", ".."])
+        with self.assertRaises(ValueError):
+            MCTS(iterations=10).search(b)
+
+    def test_seeded_games_are_reproducible(self):
+        g1 = play_game(MCTSPlayer(300, seed=4), RandomPlayer(5), 5)
+        g2 = play_game(MCTSPlayer(300, seed=4), RandomPlayer(5), 5)
+        self.assertEqual(g1.moves, g2.moves)
+        self.assertEqual(g1.winner, g2.winner)
+
+
+class StrengthTests(unittest.TestCase):
+    def test_mcts_2000_beats_random_on_5x5(self):
+        """Seeded: MCTS(2000 playouts) wins >= 75% of 20 games vs random."""
+        start = time.time()
+        standings, pairs, records = round_robin(
+            ["mcts:2000", "random"], size=5, games_per_pair=20, seed=11)
+        elapsed = time.time() - start
+        self.assertEqual(len(records), 20)
+        self.assertEqual(sum(1 for r in records if r.red_name == "mcts:2000"), 10)
+        self.assertGreaterEqual(standings["mcts:2000"].win_rate, 0.75)
+        self.assertLess(elapsed, 60.0)
+
+
+class AgentSpecTests(unittest.TestCase):
+    def test_parse_specs(self):
+        self.assertIsInstance(parse_agent("random"), RandomPlayer)
+        p = parse_agent("mcts:150:c=0.5")
+        self.assertEqual(p.engine.iterations, 150)
+        self.assertAlmostEqual(p.engine.c, 0.5)
+        for bad in ("alphazero", "mcts:10:k=2", "random:3"):
+            with self.assertRaises(ValueError):
+                parse_agent(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
