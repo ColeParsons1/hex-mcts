@@ -1,0 +1,143 @@
+"""Command-line interface for hex-mcts.
+
+Subcommands::
+
+    python3 -m hexmcts tournament --size 5 --agents random mcts:200 mcts:2000 \\
+        --games 10 --seed 7 --transcript transcript.txt
+    python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:300 --seed 1
+    python3 -m hexmcts play --size 7 --playouts 3000 --color red
+"""
+
+import argparse
+import sys
+
+from .board import HexBoard, IllegalMove, RED, BLUE, COLOR_NAMES, cell_name, parse_cell
+from .game import parse_agent, play_game, round_robin, format_table
+from .mcts import MCTS
+
+
+def cmd_tournament(args, out):
+    names = [a.strip() for a in args.agents]
+    for name in names:
+        parse_agent(name)  # validate early
+    out.write("Round robin on %dx%d, %d games per pair, seed %d\n"
+              % (args.size, args.size, args.games, args.seed))
+    out.write("agents: %s\n\n" % ", ".join(names))
+    counter = [0]
+    w = max(len(n) for n in names)
+
+    def on_game(rec):
+        counter[0] += 1
+        if not args.quiet:
+            out.write("game %3d: %s (red) vs %s (blue) -> %s wins in %d moves\n"
+                      % (counter[0], rec.red_name.ljust(w), rec.blue_name.ljust(w),
+                         rec.winner_name, len(rec.moves)))
+            out.flush()
+
+    standings, pairs, records = round_robin(names, args.size, args.games,
+                                            args.seed, on_game)
+    out.write("\nWins (row agent vs column agent):\n")
+    out.write(format_table(names, standings, pairs) + "\n")
+    red_wins = sum(1 for r in records if r.winner == RED)
+    out.write("\nfirst-player (red) wins: %d/%d (%.1f%%)\n"
+              % (red_wins, len(records), 100.0 * red_wins / max(1, len(records))))
+    if args.transcript:
+        with open(args.transcript, "w") as f:
+            f.write("hex-mcts tournament transcript\n")
+            f.write("size %dx%d, %d games per pair, seed %d\n\n"
+                    % (args.size, args.size, args.games, args.seed))
+            f.write(format_table(names, standings, pairs) + "\n\n")
+            for i, rec in enumerate(records):
+                f.write("=== game %d ===\n" % (i + 1))
+                f.write(rec.transcript() + "\n\n")
+        out.write("transcript written to %s (%d games)\n" % (args.transcript, len(records)))
+    return 0
+
+
+def cmd_selfplay(args, out):
+    red = parse_agent(args.red, args.seed * 2 + 1)
+    blue = parse_agent(args.blue, args.seed * 2 + 2)
+    rec = play_game(red, blue, args.size)
+    out.write(rec.transcript() + "\n")
+    return 0
+
+
+def cmd_play(args, out, inp=input):
+    human = RED if args.color == "red" else BLUE
+    engine = MCTS(iterations=args.playouts, c=args.c, seed=args.seed)
+    board = HexBoard(args.size)
+    out.write("You are %s (%s). Enter cells like c3; 'quit' to stop.\n"
+              % (COLOR_NAMES[human],
+                 "connect left-right" if human == RED else "connect top-bottom"))
+    while not board.winner:
+        out.write(board.ascii() + "\n")
+        if board.to_move == human:
+            try:
+                text = inp("%s> " % COLOR_NAMES[human])
+            except EOFError:
+                out.write("\n")
+                return 0
+            text = text.strip()
+            if text in ("quit", "exit", "q"):
+                return 0
+            try:
+                board.play(parse_cell(board.n, text))
+            except IllegalMove as exc:
+                out.write("illegal move: %s\n" % exc)
+        else:
+            result = engine.search(board)
+            board.play(result.move)
+            out.write("engine plays %s (%d playouts, est. win %.0f%%)\n"
+                      % (cell_name(board.n, result.move), result.iterations,
+                         100 * result.win_rate))
+    out.write(board.ascii() + "\n")
+    out.write("%s wins! (%s)\n" % (COLOR_NAMES[board.winner].capitalize(),
+                                    "you" if board.winner == human else "engine"))
+    return 0
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="python3 -m hexmcts",
+        description="Hex with a Monte-Carlo tree search (UCT) engine")
+    sub = parser.add_subparsers(dest="command")
+
+    p = sub.add_parser("tournament", help="round-robin between agents")
+    p.add_argument("--size", type=int, default=5)
+    p.add_argument("--agents", nargs="+", default=["random", "mcts:200", "mcts:2000"],
+                   help="agent specs: random, mcts:N, mcts:N:c=X")
+    p.add_argument("--games", type=int, default=10, help="games per pair")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--transcript", help="write every game to this text file")
+    p.add_argument("--quiet", action="store_true", help="no per-game lines")
+
+    p = sub.add_parser("selfplay", help="play and print one game")
+    p.add_argument("--size", type=int, default=7)
+    p.add_argument("--red", default="mcts:2000")
+    p.add_argument("--blue", default="mcts:2000")
+    p.add_argument("--seed", type=int, default=0)
+
+    p = sub.add_parser("play", help="play against the engine")
+    p.add_argument("--size", type=int, default=7)
+    p.add_argument("--playouts", type=int, default=3000)
+    p.add_argument("--c", type=float, default=1.0, help="UCT exploration constant")
+    p.add_argument("--color", choices=["red", "blue"], default="red")
+    p.add_argument("--seed", type=int, default=None)
+    return parser
+
+
+def main(argv=None, out=None):
+    out = out or sys.stdout
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "tournament":
+            return cmd_tournament(args, out)
+        if args.command == "selfplay":
+            return cmd_selfplay(args, out)
+        if args.command == "play":
+            return cmd_play(args, out)
+    except ValueError as exc:
+        parser.error(str(exc))
+    parser.print_help(out)
+    return 2

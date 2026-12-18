@@ -1,0 +1,73 @@
+Round robin on 5x5, 10 games per pair, seed 7
+agents: random, mcts:200, mcts:2000, mcts:2000:c=0.4
+
+game   1: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 12 moves
+game   2: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 17 moves
+game   3: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 18 moves
+game   4: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 9 moves
+game   5: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 12 moves
+game   6: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 13 moves
+game   7: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 10 moves
+game   8: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 13 moves
+game   9: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 12 moves
+game  10: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 11 moves
+game  11: random          (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  12: mcts:2000       (red) vs random          (blue) -> mcts:2000 wins in 9 moves
+game  13: random          (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  14: mcts:2000       (red) vs random          (blue) -> mcts:2000 wins in 9 moves
+game  15: random          (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  16: mcts:2000       (red) vs random          (blue) -> mcts:2000 wins in 11 moves
+game  17: random          (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  18: mcts:2000       (red) vs random          (blue) -> mcts:2000 wins in 9 moves
+game  19: random          (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  20: mcts:2000       (red) vs random          (blue) -> mcts:2000 wins in 9 moves
+game  21: random          (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  22: mcts:2000:c=0.4 (red) vs random          (blue) -> mcts:2000:c=0.4 wins in 11 moves
+game  23: random          (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 12 moves
+game  24: mcts:2000:c=0.4 (red) vs random          (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  25: random          (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  26: mcts:2000:c=0.4 (red) vs random          (blue) -> mcts:2000:c=0.4 wins in 11 moves
+game  27: random          (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  28: mcts:2000:c=0.4 (red) vs random          (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  29: random          (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  30: mcts:2000:c=0.4 (red) vs random          (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  31: mcts:200        (red) vs mcts:2000       (blue) -> mcts:2000 wins in 12 moves
+game  32: mcts:2000       (red) vs mcts:200        (blue) -> mcts:2000 wins in 13 moves
+game  33: mcts:200        (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  34: mcts:2000       (red) vs mcts:200        (blue) -> mcts:2000 wins in 9 moves
+game  35: mcts:200        (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  36: mcts:2000       (red) vs mcts:200        (blue) -> mcts:2000 wins in 9 moves
+game  37: mcts:200        (red) vs mcts:2000       (blue) -> mcts:2000 wins in 12 moves
+game  38: mcts:2000       (red) vs mcts:200        (blue) -> mcts:2000 wins in 9 moves
+game  39: mcts:200        (red) vs mcts:2000       (blue) -> mcts:2000 wins in 10 moves
+game  40: mcts:2000       (red) vs mcts:200        (blue) -> mcts:2000 wins in 9 moves
+game  41: mcts:200        (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  42: mcts:2000:c=0.4 (red) vs mcts:200        (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  43: mcts:200        (red) vs mcts:2000:c=0.4 (blue) -> mcts:200 wins in 17 moves
+game  44: mcts:2000:c=0.4 (red) vs mcts:200        (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  45: mcts:200        (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 12 moves
+game  46: mcts:2000:c=0.4 (red) vs mcts:200        (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  47: mcts:200        (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  48: mcts:2000:c=0.4 (red) vs mcts:200        (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  49: mcts:200        (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  50: mcts:2000:c=0.4 (red) vs mcts:200        (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  51: mcts:2000       (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  52: mcts:2000:c=0.4 (red) vs mcts:2000       (blue) -> mcts:2000:c=0.4 wins in 11 moves
+game  53: mcts:2000       (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000 wins in 11 moves
+game  54: mcts:2000:c=0.4 (red) vs mcts:2000       (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  55: mcts:2000       (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000:c=0.4 wins in 10 moves
+game  56: mcts:2000:c=0.4 (red) vs mcts:2000       (blue) -> mcts:2000:c=0.4 wins in 9 moves
+game  57: mcts:2000       (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000 wins in 9 moves
+game  58: mcts:2000:c=0.4 (red) vs mcts:2000       (blue) -> mcts:2000:c=0.4 wins in 15 moves
+game  59: mcts:2000       (red) vs mcts:2000:c=0.4 (blue) -> mcts:2000 wins in 11 moves
+game  60: mcts:2000:c=0.4 (red) vs mcts:2000       (blue) -> mcts:2000:c=0.4 wins in 9 moves
+
+Wins (row agent vs column agent):
+                            random         mcts:200        mcts:2000  mcts:2000:c=0.4   total   win%
+random                           -                0                0                0    0/30    0.0%
+mcts:200                        10                -                0                1   11/30   36.7%
+mcts:2000                       10               10                -                3   23/30   76.7%
+mcts:2000:c=0.4                 10                9                7                -   26/30   86.7%
+
+first-player (red) wins: 34/60 (56.7%)
+transcript written to samples/tournament_5x5.txt (60 games)

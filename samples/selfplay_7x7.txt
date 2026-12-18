@@ -1,0 +1,25 @@
+7x7 Hex: mcts:3000 (red, left-right) vs mcts:3000:c=0.4 (blue, top-bottom)
+  1. red  g1    (3000 playouts, est. win 62%)
+  2. blue c4    (3000 playouts, est. win 50%)
+  3. red  d3    (3000 playouts, est. win 64%)
+  4. blue c3    (3000 playouts, est. win 53%)
+  5. red  c2    (3000 playouts, est. win 60%)
+  6. blue d2    (3000 playouts, est. win 58%)
+  7. red  d1    (3000 playouts, est. win 54%)
+  8. blue e1    (3000 playouts, est. win 68%)
+  9. red  d5    (3000 playouts, est. win 46%)
+ 10. blue b6    (3000 playouts, est. win 73%)
+ 11. red  b5    (3000 playouts, est. win 40%)
+ 12. blue c5    (3000 playouts, est. win 85%)
+ 13. red  b7    (3000 playouts, est. win 25%)
+ 14. blue a7    (winning move)
+   a b c d e f g
+ 1 . . . R B . R
+  2 . . R B . . .
+   3 . . B R . . .
+    4 . . B . . . .
+     5 . R B R . . .
+      6 . B . . . . .
+       7 B R . . . . .
+           (R: left-right, B: top-bottom)
+winner: blue (mcts:3000:c=0.4) after 14 moves, 3.93s
