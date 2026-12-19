@@ -112,9 +112,13 @@ def cmd_play(args, out, inp=input):
         else:
             result = engine.search(board)
             board.play(result.move)
-            out.write("engine plays %s (%d playouts, est. win %.0f%%)\n"
-                      % (cell_name(board.n, result.move), result.iterations,
-                         100 * result.win_rate))
+            if result.reason:
+                out.write("engine plays %s (%s)\n"
+                          % (cell_name(board.n, result.move), result.reason))
+            else:
+                out.write("engine plays %s (%d playouts, est. win %.0f%%)\n"
+                          % (cell_name(board.n, result.move), result.iterations,
+                             100 * result.win_rate))
     out.write(board.ascii() + "\n")
     out.write("%s wins! (%s)\n" % (COLOR_NAMES[board.winner].capitalize(),
                                     "you" if board.winner == human else "engine"))

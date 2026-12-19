@@ -25,6 +25,17 @@ import time
 from .board import EMPTY, RED, BLUE, full_board_winner, neighbor_table, other
 
 
+def opponent_wins(board):
+    """Cells where the side *not* to move would win by playing next."""
+    out = []
+    for move in board.legal_moves():
+        trial = board.copy()
+        trial.to_move = other(board.to_move)
+        if trial.play(move):
+            out.append(move)
+    return out
+
+
 class Node(object):
     __slots__ = ("move", "parent", "player", "children", "untried", "wins", "visits")
 
@@ -44,8 +55,11 @@ class Node(object):
 class SearchResult(object):
     """Outcome of one search: chosen move plus per-move statistics."""
 
-    def __init__(self, move, iterations, elapsed, children):
+    def __init__(self, move, iterations, elapsed, children, reason=None):
         self.move = move
+        # Set when the move was found without playouts: "winning move" or
+        # "forced block".
+        self.reason = reason
         self.iterations = iterations
         self.elapsed = elapsed
         # list of (move, visits, win_rate) sorted by visits, descending
@@ -105,15 +119,24 @@ class MCTS(object):
         root_cells = board.cells
         root_player = other(board.to_move)  # the side that "moved into" root
 
-        untried = list(legal)
-        rng.shuffle(untried)
-        root = Node(None, None, root_player, untried)
-
         # A move that wins on the spot needs no search.
         for move in legal:
             trial = board.copy()
             if trial.play(move):
-                return SearchResult(move, 0, 0.0, [(move, 0, 1.0)])
+                return SearchResult(move, 0, 0.0, [(move, 0, 1.0)], "winning move")
+
+        # If the opponent threatens to win on the spot, only a stone on a
+        # threatened cell can save the game: search just those cells (and
+        # play the block outright when there is a single one).
+        threats = opponent_wins(board)
+        if len(threats) == 1:
+            return SearchResult(threats[0], 0, 0.0, [(threats[0], 0, 0.0)],
+                                "forced block")
+        candidates = threats or legal
+
+        untried = list(candidates)
+        rng.shuffle(untried)
+        root = Node(None, None, root_player, untried)
 
         start = time.time()
         done = 0

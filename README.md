@@ -77,7 +77,10 @@ This project has three layers:
 * Incremental union-find win detection (path compression), cross-checked
   against a flood fill on hundreds of random full boards
 * UCT MCTS with a configurable playout budget, exploration constant `c`,
-  seed and optional time limit; it plays an immediate win without searching
+  seed and optional time limit; it plays an immediate win without searching,
+  blocks a single opponent winning threat outright (`forced block` in
+  transcripts) and restricts the search to the threatened cells when there
+  are several
 * Per-move statistics: visits and estimated win rate for every root move
 * Agent spec strings: `random`, `mcts:2000`, `mcts:2000:c=0.4`
 * Seeded round-robin tournaments: cross table, win rates, first-player
@@ -194,7 +197,7 @@ winner: blue (mcts:200) after 12 moves, 0.05s
 ```
 $ python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:3000:c=0.4 --seed 1
 ...
- 13. red  b7    (3000 playouts, est. win 25%)
+ 13. red  b7    (3000 playouts, est. win 21%)
  14. blue a7    (winning move)
    a b c d e f g
  1 . . . R B . R
@@ -205,7 +208,7 @@ $ python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:3000:c=0.4 --
       6 . B . . . . .
        7 B R . . . . .
            (R: left-right, B: top-bottom)
-winner: blue (mcts:3000:c=0.4) after 14 moves, 3.93s
+winner: blue (mcts:3000:c=0.4) after 14 moves, 4.10s
 ```
 
 (Saved in [`samples/selfplay_7x7.txt`](samples/selfplay_7x7.txt).)

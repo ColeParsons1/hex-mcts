@@ -30,6 +30,26 @@ class MCTSTests(unittest.TestCase):
         r = MCTS(iterations=3000, seed=2).search(b)
         self.assertEqual(r.move, 3 * 4 + 1)
 
+    def test_blocks_single_threat_without_playouts(self):
+        b = HexBoard.from_rows([".B..", ".B.R", ".B..", "R..."], to_move=RED)
+        for seed in range(5):
+            r = MCTS(iterations=20, seed=seed).search(b)
+            self.assertEqual(r.move, 3 * 4 + 1)
+            self.assertEqual(r.iterations, 0)
+            self.assertEqual(r.reason, "forced block")
+        player = MCTSPlayer(20, seed=0)
+        self.assertEqual(player.describe(b, player.choose(b)), "forced block")
+
+    def test_double_threat_limits_search_to_threat_cells(self):
+        # Blue's chain b1-b2-b3 can finish at a4 or b4 (both touch b3);
+        # the search only considers those two cells.
+        from hexmcts.mcts import opponent_wins
+        b = HexBoard.from_rows([".B..", ".B.R", ".B..", "...R"], to_move=RED)
+        self.assertEqual(sorted(opponent_wins(b)), [12, 13])
+        r = MCTS(iterations=50, seed=1).search(b)
+        self.assertIn(r.move, (12, 13))
+        self.assertEqual(sorted(m for m, _, _ in r.children), [12, 13])
+
     def test_seeded_search_is_deterministic(self):
         b = HexBoard(5)
         a = MCTS(iterations=500, seed=9).search(b)

@@ -11,7 +11,7 @@
  10. blue b6    (3000 playouts, est. win 73%)
  11. red  b5    (3000 playouts, est. win 40%)
  12. blue c5    (3000 playouts, est. win 85%)
- 13. red  b7    (3000 playouts, est. win 25%)
+ 13. red  b7    (3000 playouts, est. win 21%)
  14. blue a7    (winning move)
    a b c d e f g
  1 . . . R B . R
@@ -22,4 +22,4 @@
       6 . B . . . . .
        7 B R . . . . .
            (R: left-right, B: top-bottom)
-winner: blue (mcts:3000:c=0.4) after 14 moves, 3.93s
+winner: blue (mcts:3000:c=0.4) after 14 moves, 4.10s

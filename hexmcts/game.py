@@ -36,8 +36,10 @@ class MCTSPlayer(object):
 
     def describe(self, board, move):
         r = self._last
-        if r is None or r.iterations == 0:
-            return "winning move"
+        if r is None:
+            return ""
+        if r.reason:
+            return r.reason
         return "%d playouts, est. win %.0f%%" % (r.iterations, 100 * r.win_rate)
 
 
