@@ -40,6 +40,16 @@ class CliTests(unittest.TestCase):
             self.assertEqual(size, 4)
             self.assertEqual(info["PB"], "mcts:50")   # colours swap each game
 
+    def test_game_length_summary(self):
+        from hexmcts.game import GameRecord, format_lengths
+        recs = [GameRecord(3, "a", "b", [0, 3, 1, 4, 2], [""] * 5, 1, 0.0),
+                GameRecord(3, "b", "a", [0, 1, 3, 4, 6, 7, 2], [""] * 7, 1, 0.0)]
+        self.assertEqual(format_lengths(["a", "b", "c"], recs).splitlines(), [
+            "game length: average 6.0 moves (shortest 5, longest 7)",
+            "  a wins in 5.0 moves on average",
+            "  b wins in 7.0 moves on average",
+            "  c won no games"])
+
     def test_tournament_is_deterministic(self):
         outs = []
         for _ in range(2):

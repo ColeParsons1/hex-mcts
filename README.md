@@ -203,6 +203,12 @@ Ratings (Bradley-Terry fit to all games, average 0):
  3. mcts:200         -80
  4. random           -452
 
+game length: average 10.9 moves (shortest 9, longest 17)
+  random          won no games
+  mcts:200        wins in 12.9 moves on average
+  mcts:2000       wins in 10.4 moves on average
+  mcts:2000:c=0.4 wins in 10.4 moves on average
+
 first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)
 ```

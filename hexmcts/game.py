@@ -374,3 +374,20 @@ def format_ratings(names, pair_results):
     order = sorted(names, key=lambda n: -ratings[n])
     return "\n".join("%2d. %s  %s" % (i + 1, n.ljust(width), _fmt_elo(ratings[n]))
                      for i, n in enumerate(order))
+
+
+def format_lengths(names, records):
+    """Average game length overall and in each agent's wins: a quick
+    measure of how decisively an agent converts."""
+    lengths = [len(r.moves) for r in records]
+    lines = ["game length: average %.1f moves (shortest %d, longest %d)"
+             % (sum(lengths) / float(len(lengths)), min(lengths), max(lengths))]
+    width = max(len(n) for n in names)
+    for name in names:
+        won = [len(r.moves) for r in records if r.winner_name == name]
+        if won:
+            lines.append("  %s wins in %.1f moves on average" % (
+                name.ljust(width), sum(won) / float(len(won))))
+        else:
+            lines.append("  %s won no games" % name.ljust(width))
+    return "\n".join(lines)
