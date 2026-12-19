@@ -82,6 +82,16 @@ def cmd_tournament(args, out):
                 f.write("=== game %d ===\n" % (i + 1))
                 f.write(rec.transcript() + "\n\n")
         out.write("transcript written to %s (%d games)\n" % (args.transcript, len(records)))
+    if args.sgf_dir:
+        import os
+        from .sgf import game_to_sgf
+        os.makedirs(args.sgf_dir, exist_ok=True)
+        for i, rec in enumerate(records):
+            path = os.path.join(args.sgf_dir, "game%03d.sgf" % (i + 1))
+            with open(path, "w") as f:
+                f.write(game_to_sgf(rec.size, rec.moves, rec.red_name, rec.blue_name,
+                                    rec.winner, rec.swap))
+        out.write("%d SGF files written to %s\n" % (len(records), args.sgf_dir))
     return 0
 
 
@@ -253,6 +263,8 @@ def build_parser():
                    help="games per pair")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--transcript", help="write every game to this text file")
+    p.add_argument("--sgf-dir", metavar="DIR",
+                   help="also save every game as DIR/gameNNN.sgf")
     p.add_argument("--quiet", action="store_true", help="no per-game lines")
     p.add_argument("--jobs", type=_int_range(1, what="jobs"), default=1,
                    help="worker processes (results are the same as with 1)")

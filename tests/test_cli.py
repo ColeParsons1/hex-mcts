@@ -25,6 +25,21 @@ class CliTests(unittest.TestCase):
             self.assertEqual(body.count("=== game"), 4)
             self.assertIn("winner:", body)
 
+    def test_tournament_sgf_dir(self):
+        from hexmcts.sgf import parse_sgf
+        with tempfile.TemporaryDirectory() as d:
+            target = os.path.join(d, "games")
+            out = io.StringIO()
+            main(["tournament", "--size", "4", "--agents", "random", "mcts:50",
+                  "--games", "3", "--seed", "1", "--sgf-dir", target], out=out)
+            self.assertIn("3 SGF files written to", out.getvalue())
+            names = sorted(os.listdir(target))
+            self.assertEqual(names, ["game001.sgf", "game002.sgf", "game003.sgf"])
+            with open(os.path.join(target, "game002.sgf")) as f:
+                size, moves, info = parse_sgf(f.read())
+            self.assertEqual(size, 4)
+            self.assertEqual(info["PB"], "mcts:50")   # colours swap each game
+
     def test_tournament_is_deterministic(self):
         outs = []
         for _ in range(2):

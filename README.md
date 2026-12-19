@@ -200,6 +200,9 @@ first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)
 ```
 
+Add `--sgf-dir DIR` to also save every game as `DIR/game001.sgf`,
+`game002.sgf`, ... for review in a Hex GUI or with `analyze --sgf`.
+
 That run takes about 30 seconds; `--jobs 4` runs games in four worker
 processes with byte-identical output (6.6 s instead of 28.4 s here). The results show the expected strength
 order: more playouts beat fewer; at 2000 playouts the default `c=1.0` and
