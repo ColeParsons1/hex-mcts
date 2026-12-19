@@ -69,6 +69,28 @@ class CliTests(unittest.TestCase):
         main(["analyze", "--size", "2", "--moves", "a1 a2 b1"], out=out)
         self.assertIn("game over: red has won", out.getvalue())
 
+    def test_ladder_reports_rungs(self):
+        out = io.StringIO()
+        code = main(["ladder", "--size", "4", "--budgets", "200", "10", "--games", "4",
+                     "--seed", "2"], out=out)
+        text = out.getvalue()
+        self.assertIn("mcts:200         vs mcts:10", text)
+        self.assertEqual(code, 0 if "curve is monotone" in text else 1)
+
+    def test_ladder_flags_a_losing_rung(self):
+        from unittest import mock
+        fake = [("mcts:20", "mcts:10", 3, 4), ("mcts:40", "mcts:20", 1, 4)]
+        out = io.StringIO()
+        with mock.patch("hexmcts.cli.budget_ladder", return_value=fake):
+            code = main(["ladder", "--budgets", "10", "20", "40"], out=out)
+        self.assertEqual(code, 1)
+        self.assertIn("NOT monotone", out.getvalue())
+
+    def test_ladder_needs_two_budgets(self):
+        from hexmcts.game import budget_ladder
+        with self.assertRaises(ValueError):
+            budget_ladder([100, 100])
+
 
 class CliValidationTests(unittest.TestCase):
     def error(self, argv):

@@ -285,3 +285,21 @@ def format_elo(names, pair_results):
                 a.ljust(width), b.ljust(width), w, l, _fmt_elo(elo),
                 _fmt_elo(low), _fmt_elo(high)))
     return "\n".join(lines)
+
+
+def budget_ladder(budgets, size=7, games=10, seed=0, suffix="", on_game=None):
+    """Play each budget against the next smaller one.
+
+    ``budgets`` are playout counts; ``suffix`` is appended to every agent
+    spec (e.g. ``":rave"``).  Returns a list of ``(high, low, high_wins,
+    games)`` rungs; the curve is monotone when every higher budget wins at
+    least half its games."""
+    budgets = sorted(set(budgets))
+    if len(budgets) < 2:
+        raise ValueError("a ladder needs at least two different budgets")
+    rungs = []
+    for i, (low, high) in enumerate(zip(budgets, budgets[1:])):
+        hi_spec, lo_spec = "mcts:%d%s" % (high, suffix), "mcts:%d%s" % (low, suffix)
+        _, pairs, _ = round_robin([hi_spec, lo_spec], size, games, seed + i, on_game)
+        rungs.append((hi_spec, lo_spec, pairs[(hi_spec, lo_spec)], games))
+    return rungs

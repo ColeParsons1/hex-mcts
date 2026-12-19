@@ -116,9 +116,8 @@ Most remaining milestones attack search efficiency on the tournament
 board — each one must land as a steeper win-rate-vs-budget curve on
 11x11, measured by the seeded tournament harness above:
 
-* **11x11 budget ladder as a standing benchmark**: commit a script that
-      runs the budget curve (1000/4000/16000 playouts) on 11x11 and
-      fails if win rate is not monotone in budget
+* **11x11 budget ladder as a standing benchmark**: `ladder` exists; run
+      it at 1000/4000/16000 on 11x11 (hours in pure Python) and record it
 * RAVE tuning: the equivalence constant k (default 300) is untuned, and
       AMAF values could seed newly expanded children
 * **Bridge-pattern playout policy** (answer intrusions into two-bridges)
@@ -244,6 +243,22 @@ winner: blue (mcts:3000:c=0.4) after 24 moves, 4.61s
 ```
 
 (Saved in [`samples/selfplay_7x7.txt`](samples/selfplay_7x7.txt).)
+
+### Budget ladder
+
+Each budget plays the next smaller one (colours alternating). The command
+exits with status 1 if a larger budget fails to win at least half its
+rung, so it can gate changes to the search:
+
+```
+$ python3 -m hexmcts ladder --size 7 --budgets 250 1000 4000 --games 20 --seed 1
+Budget ladder on 7x7, 20 games per rung, seed 1
+mcts:1000        vs mcts:250          19-1     95.0%  Elo +512 (95% CI +204 .. +819)
+mcts:4000        vs mcts:1000         17-3     85.0%  Elo +301 (95% CI +100 .. +503)
+curve is monotone
+```
+
+(about 85 seconds; add `--rave` to ladder RAVE agents)
 
 ### Analyse a position
 

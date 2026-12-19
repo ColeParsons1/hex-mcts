@@ -13,7 +13,8 @@ import argparse
 import sys
 
 from .board import HexBoard, IllegalMove, RED, BLUE, COLOR_NAMES, cell_name, parse_cell
-from .game import parse_agent, play_game, round_robin, format_table, format_elo
+from .game import (parse_agent, play_game, round_robin, format_table, format_elo,
+                   budget_ladder, elo_interval, _fmt_elo)
 from .mcts import MCTS
 
 
@@ -163,6 +164,25 @@ def cmd_analyze(args, out):
     return 0
 
 
+def cmd_ladder(args, out):
+    suffix = ":rave" if args.rave else ""
+    out.write("Budget ladder on %dx%d, %d games per rung, seed %d%s\n"
+              % (args.size, args.size, args.games, args.seed,
+                 ", RAVE" if args.rave else ""))
+    rungs = budget_ladder(args.budgets, args.size, args.games, args.seed, suffix)
+    monotone = True
+    for hi, lo, wins, games in rungs:
+        elo, low, high = elo_interval(wins, games)
+        out.write("%-16s vs %-16s %3d-%-3d  %5.1f%%  Elo %s (95%% CI %s .. %s)\n" % (
+            hi, lo, wins, games - wins, 100.0 * wins / games, _fmt_elo(elo),
+            _fmt_elo(low), _fmt_elo(high)))
+        if wins * 2 < games:
+            monotone = False
+    out.write("curve is %s\n" % ("monotone" if monotone
+                                  else "NOT monotone: a larger budget lost its rung"))
+    return 0 if monotone else 1
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="python3 -m hexmcts",
@@ -189,6 +209,15 @@ def build_parser():
     p.add_argument("--swap", action="store_true",
                    help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=0)
+
+    p = sub.add_parser("ladder", help="win rate of each budget vs the next lower one")
+    p.add_argument("--size", type=SIZE, default=7)
+    p.add_argument("--budgets", nargs="+", type=_int_range(1, what="budget"),
+                   default=[250, 1000, 4000])
+    p.add_argument("--games", type=_int_range(1, what="games"), default=10,
+                   help="games per rung")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--rave", action="store_true", help="use RAVE agents")
 
     p = sub.add_parser("analyze", help="rank the moves in a position")
     p.add_argument("--size", type=SIZE, default=7)
@@ -229,6 +258,8 @@ def main(argv=None, out=None):
             return cmd_play(args, out)
         if args.command == "analyze":
             return cmd_analyze(args, out)
+        if args.command == "ladder":
+            return cmd_ladder(args, out)
     except ValueError as exc:
         parser.error(str(exc))
     parser.print_help(out)
