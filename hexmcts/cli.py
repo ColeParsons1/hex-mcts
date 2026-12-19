@@ -6,6 +6,7 @@ Subcommands::
         --games 10 --seed 7 --transcript transcript.txt
     python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:300 --seed 1
     python3 -m hexmcts play --size 7 --playouts 3000 --color red
+    python3 -m hexmcts analyze --size 7 --moves "d4 c5" --playouts 5000
 """
 
 import argparse
@@ -133,6 +134,34 @@ def cmd_play(args, out, inp=input):
 SIZE = _int_range(1, 26, what="board size")
 
 
+def parse_move_list(n, text):
+    """Moves like 'c3 d2 swap' (spaces or commas) -> list of cells."""
+    return [parse_cell(n, t) for t in text.replace(",", " ").split()]
+
+
+def cmd_analyze(args, out):
+    board = HexBoard(args.size, swap=args.swap)
+    try:
+        for cell in parse_move_list(args.size, args.moves or ""):
+            board.play(cell)
+    except IllegalMove as exc:
+        raise ValueError("bad move list: %s" % exc)
+    out.write(board.ascii() + "\n")
+    if board.winner:
+        out.write("game over: %s has won\n" % COLOR_NAMES[board.winner])
+        return 0
+    result = MCTS(iterations=args.playouts, c=args.c, seed=args.seed).search(board)
+    out.write("%s to move; %s\n" % (
+        COLOR_NAMES[board.to_move],
+        result.reason or "%d playouts in %.2fs" % (result.iterations, result.elapsed)))
+    out.write("  move   visits   win%\n")
+    for move, visits, rate in result.children[:args.top]:
+        out.write("  %-5s %7d  %5.1f%s\n" % (cell_name(board.n, move), visits,
+                                             100 * rate,
+                                             "  <- best" if move == result.move else ""))
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="python3 -m hexmcts",
@@ -160,6 +189,17 @@ def build_parser():
                    help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=0)
 
+    p = sub.add_parser("analyze", help="rank the moves in a position")
+    p.add_argument("--size", type=SIZE, default=7)
+    p.add_argument("--moves", default="",
+                   help="moves played so far, e.g. 'd4 c5 swap' (red first)")
+    p.add_argument("--playouts", type=_int_range(1, what="playouts"), default=5000)
+    p.add_argument("--c", type=float, default=1.0, help="UCT exploration constant")
+    p.add_argument("--top", type=_int_range(1, what="top"), default=8,
+                   help="how many moves to list")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--swap", action="store_true", help="swap (pie) rule")
+
     p = sub.add_parser("play", help="play against the engine")
     p.add_argument("--size", type=SIZE, default=7)
     p.add_argument("--playouts", type=_int_range(1, what="playouts"), default=3000)
@@ -182,6 +222,8 @@ def main(argv=None, out=None):
             return cmd_selfplay(args, out)
         if args.command == "play":
             return cmd_play(args, out)
+        if args.command == "analyze":
+            return cmd_analyze(args, out)
     except ValueError as exc:
         parser.error(str(exc))
     parser.print_help(out)

@@ -49,6 +49,26 @@ class CliTests(unittest.TestCase):
         self.assertIn("illegal move", text)
         self.assertIn("engine plays", text)
 
+    def test_analyze_lists_moves(self):
+        out = io.StringIO()
+        main(["analyze", "--size", "5", "--moves", "c3, b4", "--playouts", "500",
+              "--top", "3"], out=out)
+        text = out.getvalue()
+        self.assertIn("red to move; 500 playouts", text)
+        rows = [l for l in text.splitlines() if l.startswith("  ") and "%" not in l
+                and l.strip()[:1].isalpha() and l.split()[1].isdigit()]
+        self.assertEqual(len(rows), 3)
+        self.assertIn("<- best", rows[0])
+
+    def test_analyze_reports_forced_block_and_finished_games(self):
+        out = io.StringIO()
+        main(["analyze", "--size", "4", "--moves", "a1 a2 b1 a3 c1"], out=out)
+        self.assertIn("blue to move; forced block", out.getvalue())
+        self.assertIn("d1 ", out.getvalue())
+        out = io.StringIO()
+        main(["analyze", "--size", "2", "--moves", "a1 a2 b1"], out=out)
+        self.assertIn("game over: red has won", out.getvalue())
+
 
 class CliValidationTests(unittest.TestCase):
     def error(self, argv):
@@ -70,6 +90,8 @@ class CliValidationTests(unittest.TestCase):
             (["tournament", "--agents", "random", "mcts:10:c=x"], "c must be a number"),
             (["selfplay", "--red", "alphazero"], "unknown agent spec"),
             (["play", "--playouts", "0"], "playouts must be >= 1"),
+            (["analyze", "--moves", "a1 a1"], "bad move list: cell a1 is occupied"),
+            (["analyze", "--moves", "zz"], "bad move list"),
         ]
         for argv, message in cases:
             self.assertIn(message, self.error(argv), argv)

@@ -90,6 +90,7 @@ This project has three layers:
 * Seeded round-robin tournaments: cross table, win rates, head-to-head
   Elo differences with 95% Wilson intervals, first-player advantage and a
   full text transcript of every game
+* `analyze` ranks the replies in any position given as a move list
 * `selfplay` prints one annotated game; `play` lets you play against the
   engine in the terminal
 * Optional swap (pie) rule (`--swap` on every command): Blue's first move
@@ -231,6 +232,34 @@ winner: blue (mcts:3000:c=0.4) after 24 moves, 4.61s
 ```
 
 (Saved in [`samples/selfplay_7x7.txt`](samples/selfplay_7x7.txt).)
+
+### Analyse a position
+
+Give the moves so far (Red first; `swap` is a move when `--swap` is on)
+and get the engine's ranking of the replies by visits:
+
+```
+$ python3 -m hexmcts analyze --size 7 --moves "d4 c5" --playouts 5000 --top 5
+   a b c d e f g
+ 1 . . . . . . .
+  2 . . . . . . .
+   3 . . . . . . .
+    4 . . . R . . .
+     5 . . B . . . .
+      6 . . . . . . .
+       7 . . . . . . .
+           (R: left-right, B: top-bottom)
+red to move; 5000 playouts in 0.35s
+  move   visits   win%
+  g1        207   62.3  <- best
+  c3        199   61.8
+  f3        187   61.0
+  e2        175   60.6
+  e6        161   59.6
+```
+
+The flat visit counts show how little 5000 uniform playouts separate the
+candidates on 7x7, which is what RAVE and better playouts should sharpen.
 
 ### Swap rule
 
