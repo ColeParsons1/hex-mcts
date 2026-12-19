@@ -26,9 +26,9 @@ class MCTSPlayer(object):
     """Wraps :class:`hexmcts.mcts.MCTS` as a player."""
 
     def __init__(self, iterations=1000, c=1.0, seed=None, name=None, reuse=False,
-                 rave=0, time_limit=None):
+                 rave=0, time_limit=None, bridges=False):
         self.engine = MCTS(iterations=iterations, c=c, seed=seed, reuse=reuse,
-                           rave=rave, time_limit=time_limit)
+                           rave=rave, time_limit=time_limit, bridges=bridges)
         self.name = name or ("mcts:%d" % iterations if c == 1.0
                              else "mcts:%d:c=%g" % (iterations, c))
         self._last = None
@@ -51,7 +51,8 @@ def parse_agent(spec, seed=None):
 
     ``random``, ``mcts:2000``, ``mcts:2000:c=0.5`` (exploration constant)
     or ``mcts:2000:reuse`` (keep the search tree between moves) or
-    ``mcts:2000:rave`` / ``mcts:2000:rave=K`` (RAVE, default K=300); options
+    ``mcts:2000:rave`` / ``mcts:2000:rave=K`` (RAVE, default K=300) or
+    ``mcts:2000:bridge`` (bridge-saving playouts); options
     can be combined, e.g. ``mcts:2000:c=0.5:reuse``.  ``t=SECONDS`` adds a
     per-move time limit; with no playout count (``mcts::t=0.5``) the clock
     alone decides.  Timed games are not reproducible from the seed.
@@ -69,7 +70,11 @@ def parse_agent(spec, seed=None):
         c = 1.0
         reuse = False
         rave = 0
+        bridges = False
         for extra in parts[2:]:
+            if extra == "bridge":
+                bridges = True
+                continue
             if extra == "reuse":
                 reuse = True
                 continue
@@ -98,7 +103,7 @@ def parse_agent(spec, seed=None):
         if iterations is None:
             iterations = 10 ** 9 if time_limit is not None else 1000
         player = MCTSPlayer(iterations, c, seed, reuse=reuse, rave=rave,
-                            time_limit=time_limit)
+                            time_limit=time_limit, bridges=bridges)
         player.name = spec.strip()
         return player
     raise ValueError("unknown agent spec %r (use random, mcts:N, mcts:N:c=X "

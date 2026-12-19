@@ -58,6 +58,31 @@ def transpose(n, cell):
     return c * n + r
 
 
+_BRIDGE_CACHE = {}
+
+
+def bridge_table(n):
+    """``table[x] -> tuple of (other, a, b)``: for every bridge whose
+    two-cell carrier is {x, other}, the stones a and b it would join.
+    Two cells form a bridge when they are not adjacent and share exactly
+    two neighbours (the carrier)."""
+    if n not in _BRIDGE_CACHE:
+        nbrs = neighbor_table(n)
+        sets = [set(t) for t in nbrs]
+        table = [[] for _ in range(n * n)]
+        for a in range(n * n):
+            for b in range(a + 1, n * n):
+                if b in sets[a]:
+                    continue
+                common = sets[a] & sets[b]
+                if len(common) == 2:
+                    x, y = sorted(common)
+                    table[x].append((y, a, b))
+                    table[y].append((x, a, b))
+        _BRIDGE_CACHE[n] = [tuple(t) for t in table]
+    return _BRIDGE_CACHE[n]
+
+
 def cell_name(n, cell):
     """Human-readable coordinate: column letter + 1-based row, e.g. 'c2'.
     The swap pseudo-move is named 'swap'."""

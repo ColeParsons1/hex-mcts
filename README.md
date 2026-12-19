@@ -90,7 +90,14 @@ This project has three layers:
   `mcts:2000:reuse` (keep the subtree for the moves played since the last
   search), `mcts:2000:rave` or `mcts:2000:rave=K` (RAVE), and a per-move
   clock: `mcts::t=0.5` (time only) or `mcts:5000:t=0.5` (whichever ends
-  first; timed games are not reproducible from the seed)
+  first; timed games are not reproducible from the seed), and
+  `mcts:2000:bridge` for bridge-saving playouts
+* Bridge-saving playouts: when a playout stone intrudes into a two-cell
+  bridge between opponent stones, the opponent answers in the other
+  carrier cell. About 2x slower per playout, but on 7x7 (40 games, seed
+  3) `mcts:1000:rave:bridge` beat `mcts:1000:rave` 22-18 and the
+  equal-time `mcts:2000:rave` 27-13 (Elo -127, 95% CI -240 .. -14 for
+  the plain player)
 * RAVE / all-moves-as-first statistics, blended into UCT selection with
   weight sqrt(k / (3n + k)). It costs about 1.7x per playout (7x7: 13,200
   vs 7,900 playouts/s) but wins anyway: on 7x7 (40 games, seed 3)
@@ -120,8 +127,8 @@ board — each one must land as a steeper win-rate-vs-budget curve on
       it at 1000/4000/16000 on 11x11 (hours in pure Python) and record it
 * RAVE tuning: the equivalence constant k (default 300) is untuned, and
       AMAF values could seed newly expanded children
-* **Bridge-pattern playout policy** (answer intrusions into two-bridges)
-      to make each playout far more informative than uniform random
+* Bridge playouts at scale: confirm the 7x7 result below with more games
+      and on 11x11, where they cost 2.2x per playout
 * **Playout speed**: profile the flood fill and union-find paths; bar is
       more playouts/s at identical results
 * Root parallelism via `multiprocessing`

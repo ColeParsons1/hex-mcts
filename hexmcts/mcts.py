@@ -22,8 +22,8 @@ import math
 import random
 import time
 
-from .board import (EMPTY, RED, BLUE, SWAP, full_board_winner, neighbor_table,
-                    other, transpose)
+from .board import (EMPTY, RED, BLUE, SWAP, bridge_table, full_board_winner,
+                    neighbor_table, other, transpose)
 
 
 def opponent_wins(board):
@@ -102,7 +102,7 @@ class MCTS(object):
     """
 
     def __init__(self, iterations=1000, c=1.0, seed=None, time_limit=None,
-                 reuse=False, rave=0):
+                 reuse=False, rave=0, bridges=False):
         if iterations < 1:
             raise ValueError("iterations must be >= 1")
         if not c >= 0:   # also rejects NaN
@@ -121,6 +121,10 @@ class MCTS(object):
         if rave < 0:
             raise ValueError("rave must be >= 0, got %r" % (rave,))
         self.rave = rave
+        # Bridge-aware playouts: when a playout move intrudes into a bridge
+        # between two of the opponent's stones, the opponent answers in the
+        # other carrier cell instead of playing at random.
+        self.bridges = bridges
         self._tree = None        # (root node, board.moves at that root)
 
     def search(self, board):
@@ -167,6 +171,7 @@ class MCTS(object):
             cells[first] = EMPTY
             cells[transpose(n, first)] = BLUE
         rave_k = self.rave
+        bridges = bridge_table(n) if self.bridges else None
         randbelow = rng.randrange
         sample = rng.sample
 
@@ -226,11 +231,32 @@ class MCTS(object):
             # each side gets, so sample the side to move's share (it moves
             # first, so it gets the extra cell on an odd count) and give
             # the rest to the opponent.
-            other_color = BLUE if to_move == RED else RED
-            for cell in empties:
-                cells[cell] = other_color
-            for cell in sample(empties, (len(empties) + 1) // 2):
-                cells[cell] = to_move
+            if bridges is not None:
+                rng.shuffle(empties)
+                color, reply, i, m = to_move, None, 0, len(empties)
+                while True:
+                    if reply is not None:
+                        cell, reply = reply, None
+                    else:
+                        while i < m and cells[empties[i]] != EMPTY:
+                            i += 1
+                        if i == m:
+                            break
+                        cell = empties[i]
+                    cells[cell] = color
+                    color = BLUE if color == RED else RED
+                    # Did that stone cut into one of ``color``'s bridges?
+                    for alt, a, b in bridges[cell]:
+                        if (cells[alt] == EMPTY and cells[a] == color
+                                and cells[b] == color):
+                            reply = alt
+                            break
+            else:
+                other_color = BLUE if to_move == RED else RED
+                for cell in empties:
+                    cells[cell] = other_color
+                for cell in sample(empties, (len(empties) + 1) // 2):
+                    cells[cell] = to_move
             winner = full_board_winner(n, cells, neighbors)
 
             # 4. backpropagation
