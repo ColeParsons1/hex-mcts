@@ -3,6 +3,50 @@
 The board game **Hex** with a **Monte-Carlo tree search (UCT)** engine and a
 seeded self-play evaluation harness, in pure Python (standard library only).
 
+## The hard system
+
+The core engine is the **UCT search itself**. The hard problem is
+*search efficiency*: converting a playout budget into win rate. The board
+and rules are plumbing; what must be right is that each doubling of the
+budget buys measurably more strength, on the 11x11 tournament board and
+at thousands of playouts per move within a time budget.
+
+**How it is scored** — two runnable scores:
+
+1. The statistical gate in the suite:
+
+   ```
+   python3 -m unittest discover -s tests -v
+   ```
+
+   `StrengthTests.test_mcts_2000_beats_random_on_5x5` requires MCTS(2000)
+   to win at least 75% of 20 seeded games against random (last run:
+   28/28 tests in 11.3 s, and the strength test passes 20/20 in
+   practice). That is the regression floor — any change to the search
+   that drops win rate below the gate fails CI.
+
+2. Win-rate-vs-budget curves via the tournament harness (seeded, colours
+   alternated, fully reproducible):
+
+   ```
+   python3 -m hexmcts tournament --size 5 --agents random mcts:100 mcts:500 mcts:2000 --games 20 --seed 11
+   ```
+
+   Last measured run (120 games): overall win rates of
+   **0.0% (random) / 36.7% (100 playouts) / 71.7% (500) / 91.7% (2000)**
+   — strength is monotone in budget, and MCTS(2000) beats MCTS(500)
+   15–5 and MCTS(100) 20–0 head-to-head.
+
+**Scale it must handle**: 11x11 (the tournament standard) and 13x13.
+Measured on this machine (Apple Silicon, Python 3.9, pure Python
+playouts): **~3,700 playouts/s on 11x11 and ~2,700 on 13x13** at 2000
+playouts per search. A full 11x11 self-play game at 500 playouts per
+move took 74 moves in 6.7 s, so a 2000-playout 11x11 game costs roughly
+40 s and a match of games stays inside a minutes-scale budget. The bar
+for future work: on 11x11, the budget curve must keep rising out to
+tens of thousands of playouts per move — that (not new features) is
+what the roadmap below is cut around.
+
 ## Overview
 
 Hex is played on an N x N rhombus of hexagonal cells. Red moves first and
@@ -46,12 +90,24 @@ This project has three layers:
 
 ## Roadmap
 
-* RAVE / AMAF statistics to share playout results across moves
-* Bridge-pattern playout policy (answer intrusions into two-bridges)
-* Swap (pie) rule to neutralise the first-move advantage
-* Tree reuse between moves and root parallelism via `multiprocessing`
-* Elo estimation from tournament results, with confidence intervals
-* SVG rendering of final boards and an HTML game viewer
+Most remaining milestones attack search efficiency on the tournament
+board — each one must land as a steeper win-rate-vs-budget curve on
+11x11, measured by the seeded tournament harness above:
+
+* **11x11 budget ladder as a standing benchmark**: commit a script that
+      runs the budget curve (1000/4000/16000 playouts) on 11x11 and
+      fails if win rate is not monotone in budget
+* **RAVE / AMAF statistics** to share playout results across moves —
+      the classic multiplier on search efficiency
+* **Bridge-pattern playout policy** (answer intrusions into two-bridges)
+      to make each playout far more informative than uniform random
+* **Playout speed**: profile the flood fill and union-find paths; bar is
+      more playouts/s at identical results
+* **Tree reuse between moves** and root parallelism via `multiprocessing`
+* **Elo estimation from tournament results**, with confidence intervals,
+      so budget changes are scored in one number
+* Swap (pie) rule to neutralise the first-move advantage (needed for fair
+      11x11 evaluation, since red currently wins the majority)
 
 ## Requirements
 
