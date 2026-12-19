@@ -83,6 +83,22 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(rows), 3)
         self.assertIn("<- best", rows[0])
 
+    def test_analyze_from_sgf(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "g.sgf")
+            with open(path, "w") as f:
+                f.write("(;FF[4]GM[11]SZ[4];B[b2];W[swap-pieces];B[c2];W[a1])")
+            out = io.StringIO()
+            main(["analyze", "--sgf", path, "--at", "3", "--playouts", "300",
+                  "--rave", "300"], out=out)
+            text = out.getvalue()
+            self.assertIn("blue to move; 300 playouts", text)
+            self.assertIn(" 2 . B R .", text.replace("  2", " 2"))
+            err = io.StringIO()
+            with redirect_stderr(err), self.assertRaises(SystemExit):
+                main(["analyze", "--sgf", path, "--at", "9"], out=io.StringIO())
+            self.assertIn("past the end of the game (4 moves)", err.getvalue())
+
     def test_analyze_reports_forced_block_and_finished_games(self):
         out = io.StringIO()
         main(["analyze", "--size", "4", "--moves", "a1 a2 b1 a3 c1"], out=out)
@@ -137,6 +153,8 @@ class CliValidationTests(unittest.TestCase):
             (["play", "--playouts", "0"], "playouts must be >= 1"),
             (["analyze", "--moves", "a1 a1"], "bad move list: cell a1 is occupied"),
             (["tournament", "--jobs", "0"], "jobs must be >= 1"),
+            (["analyze", "--sgf", "/nonexistent/x.sgf"], "cannot read"),
+            (["analyze", "--sgf", "x.sgf", "--moves", "a1"], "either --moves or --sgf"),
             (["analyze", "--moves", "zz"], "bad move list"),
         ]
         for argv, message in cases:

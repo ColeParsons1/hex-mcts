@@ -307,6 +307,22 @@ red to move; 5000 playouts in 0.35s
 The flat visit counts show how little 5000 uniform playouts separate the
 candidates on 7x7, which is what RAVE and better playouts should sharpen.
 
+`--sgf FILE --at N` analyses a saved game after its first N moves, and
+`--rave K` / `--bridges` switch the search options on. Here is the
+committed sample game before Red's 13th move (Red played d2 in the
+game):
+
+```
+$ python3 -m hexmcts analyze --sgf samples/selfplay_7x7.sgf --at 12 --playouts 5000 --rave 300 --top 4
+...
+red to move; 5000 playouts in 0.61s
+  move   visits   win%
+  d2        265   37.7  <- best
+  f1        236   35.6
+  c3        236   34.3
+  e3        223   35.9
+```
+
 ### Swap rule
 
 `--swap` turns on the pie rule for `tournament`, `selfplay` and `play`.

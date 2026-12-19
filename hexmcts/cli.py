@@ -12,7 +12,8 @@ Subcommands::
 import argparse
 import sys
 
-from .board import HexBoard, IllegalMove, RED, BLUE, COLOR_NAMES, cell_name, parse_cell
+from .board import (HexBoard, IllegalMove, RED, BLUE, SWAP, COLOR_NAMES, cell_name,
+                    parse_cell)
 from .game import (parse_agent, play_game, round_robin, format_table, format_elo,
                    budget_ladder, elo_interval, _fmt_elo)
 from .mcts import MCTS
@@ -172,9 +173,31 @@ def parse_move_list(n, text):
 
 
 def cmd_analyze(args, out):
-    board = HexBoard(args.size, swap=args.swap)
+    if args.sgf:
+        from .sgf import parse_sgf
+        if args.moves:
+            raise ValueError("give either --moves or --sgf, not both")
+        try:
+            with open(args.sgf) as f:
+                size, moves, _ = parse_sgf(f.read())
+        except (IOError, OSError) as exc:
+            raise ValueError("cannot read %s: %s" % (args.sgf, exc))
+        swap = args.swap or SWAP in moves
+    else:
+        size = args.size
+        try:
+            moves = parse_move_list(size, args.moves or "")
+        except IllegalMove as exc:
+            raise ValueError("bad move list: %s" % exc)
+        swap = args.swap
+    if args.at is not None:
+        if args.at > len(moves):
+            raise ValueError("--at %d is past the end of the game (%d moves)"
+                             % (args.at, len(moves)))
+        moves = moves[:args.at]
+    board = HexBoard(size, swap=swap)
     try:
-        for cell in parse_move_list(args.size, args.moves or ""):
+        for cell in moves:
             board.play(cell)
     except IllegalMove as exc:
         raise ValueError("bad move list: %s" % exc)
@@ -182,7 +205,8 @@ def cmd_analyze(args, out):
     if board.winner:
         out.write("game over: %s has won\n" % COLOR_NAMES[board.winner])
         return 0
-    result = MCTS(iterations=args.playouts, c=args.c, seed=args.seed).search(board)
+    result = MCTS(iterations=args.playouts, c=args.c, seed=args.seed, rave=args.rave,
+                  bridges=args.bridges).search(board)
     out.write("%s to move; %s\n" % (
         COLOR_NAMES[board.to_move],
         result.reason or "%d playouts in %.2fs" % (result.iterations, result.elapsed)))
@@ -266,6 +290,12 @@ def build_parser():
     p.add_argument("--c", type=float, default=1.0, help="UCT exploration constant")
     p.add_argument("--top", type=_int_range(1, what="top"), default=8,
                    help="how many moves to list")
+    p.add_argument("--sgf", metavar="FILE", help="read the moves from an SGF file")
+    p.add_argument("--at", type=_int_range(0, what="--at"), default=None,
+                   help="analyse after this many moves of the game")
+    p.add_argument("--rave", type=_int_range(0, what="rave"), default=0,
+                   help="RAVE constant k (0 = plain UCT)")
+    p.add_argument("--bridges", action="store_true", help="bridge-saving playouts")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--swap", action="store_true", help="swap (pie) rule")
 
