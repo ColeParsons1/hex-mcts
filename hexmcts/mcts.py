@@ -13,7 +13,7 @@ Hex has a property that makes playouts cheap: the game can never end in a
 draw, and playing on after one side has connected never changes who won.
 So a random playout is equivalent to randomly assigning the remaining
 empty cells (alternating colours) and asking which side owns a winning
-chain on the *full* board - one shuffle plus one flood fill, no per-move
+chain on the *full* board - one random sample plus one flood fill, no per-move
 win checks.  The same property lets the tree ignore terminal states: the
 winner of the fully filled board is the winner of the game.
 """
@@ -44,7 +44,7 @@ class Node(object):
         self.parent = parent
         self.player = player      # colour that played ``move``
         self.children = []
-        self.untried = untried    # shuffled list of moves not yet expanded
+        self.untried = untried    # moves not yet expanded (drawn at random)
         self.wins = 0.0
         self.visits = 0
 
@@ -134,9 +134,9 @@ class MCTS(object):
                                 "forced block")
         candidates = threats or legal
 
-        untried = list(candidates)
-        rng.shuffle(untried)
-        root = Node(None, None, root_player, untried)
+        root = Node(None, None, root_player, list(candidates))
+        randbelow = rng.randrange
+        sample = rng.sample
 
         start = time.time()
         done = 0
@@ -160,22 +160,31 @@ class MCTS(object):
 
             # 2. expansion
             if node.untried:
-                move = node.untried.pop()
+                # Untried lists are kept unshuffled; draw a random entry by
+                # swapping it to the end (cheaper than shuffling every list).
+                untried = node.untried
+                j = randbelow(len(untried))
+                untried[j], untried[-1] = untried[-1], untried[j]
+                move = untried.pop()
                 cells[move] = to_move
-                child_untried = [i for i in range(size) if cells[i] == EMPTY]
-                rng.shuffle(child_untried)
-                child = Node(move, node, to_move, child_untried)
+                empties = [i for i in range(size) if cells[i] == EMPTY]
+                child = Node(move, node, to_move, list(empties))
                 node.children.append(child)
                 node = child
                 to_move = BLUE if to_move == RED else RED
 
-            # 3. simulation: random fill of the remaining cells
-            empties = [i for i in range(size) if cells[i] == EMPTY]
-            rng.shuffle(empties)
-            color = to_move
+            else:
+                empties = [i for i in range(size) if cells[i] == EMPTY]
+
+            # 3. simulation: a random playout only decides which empty cells
+            # each side gets, so sample the side to move's share (it moves
+            # first, so it gets the extra cell on an odd count) and give
+            # the rest to the opponent.
+            other_color = BLUE if to_move == RED else RED
             for cell in empties:
-                cells[cell] = color
-                color = BLUE if color == RED else RED
+                cells[cell] = other_color
+            for cell in sample(empties, (len(empties) + 1) // 2):
+                cells[cell] = to_move
             winner = full_board_winner(n, cells, neighbors)
 
             # 4. backpropagation

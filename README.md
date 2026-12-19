@@ -33,16 +33,20 @@ at thousands of playouts per move within a time budget.
    ```
 
    Last measured run (120 games): overall win rates of
-   **0.0% (random) / 36.7% (100 playouts) / 71.7% (500) / 91.7% (2000)**
-   — strength is monotone in budget, and MCTS(2000) beats MCTS(500)
-   15–5 and MCTS(100) 20–0 head-to-head.
+   **0.0% (random) / 45.0% (100 playouts) / 75.0% (500) / 80.0% (2000)**
+   — strength is monotone in budget; MCTS(2000) beats MCTS(500)
+   13–7 and MCTS(100) 15–5 head-to-head (40-game reruns of 2000 vs 100
+   on seeds 1 and 2 give 37–3 and 38–2).
 
 **Scale it must handle**: 11x11 (the tournament standard) and 13x13.
 Measured on this machine (Apple Silicon, Python 3.9, pure Python
-playouts): **~3,700 playouts/s on 11x11 and ~2,700 on 13x13** at 2000
-playouts per search. A full 11x11 self-play game at 500 playouts per
-move took 74 moves in 6.7 s, so a 2000-playout 11x11 game costs roughly
-40 s and a match of games stays inside a minutes-scale budget. The bar
+playouts): **~7,600 playouts/s on 11x11 and ~5,300 on 13x13** at 2000
+playouts per search (up from ~4,200 and ~2,900 before playouts drew a
+random half of the empty cells instead of shuffling every list). A
+full 11x11 self-play game at 500 playouts per move (`selfplay --size 11
+--red mcts:500 --blue mcts:500 --seed 0`) took 58 moves in 3.7 s, so a
+2000-playout 11x11 game costs roughly 15-20 s and a match of games stays
+inside a minutes-scale budget. The bar
 for future work: on 11x11, the budget curve must keep rising out to
 tens of thousands of playouts per move — that (not new features) is
 what the roadmap below is cut around.
@@ -146,9 +150,9 @@ $ python3 -m hexmcts tournament --size 5 --agents random mcts:200 mcts:2000 mcts
 Round robin on 5x5, 10 games per pair, seed 7
 agents: random, mcts:200, mcts:2000, mcts:2000:c=0.4
 
-game   1: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 12 moves
-game   2: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 17 moves
-game   3: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 18 moves
+game   1: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 16 moves
+game   2: mcts:200        (red) vs random          (blue) -> mcts:200 wins in 15 moves
+game   3: random          (red) vs mcts:200        (blue) -> mcts:200 wins in 14 moves
 ...
 game  60: mcts:2000:c=0.4 (red) vs mcts:2000       (blue) -> mcts:2000:c=0.4 wins in 9 moves
 
@@ -156,16 +160,16 @@ Wins (row agent vs column agent):
                             random         mcts:200        mcts:2000  mcts:2000:c=0.4   total   win%
 random                           -                0                0                0    0/30    0.0%
 mcts:200                        10                -                0                1   11/30   36.7%
-mcts:2000                       10               10                -                3   23/30   76.7%
-mcts:2000:c=0.4                 10                9                7                -   26/30   86.7%
+mcts:2000                       10               10                -                5   25/30   83.3%
+mcts:2000:c=0.4                 10                9                5                -   24/30   80.0%
 
-first-player (red) wins: 34/60 (56.7%)
+first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)
 ```
 
 That run takes about 30 seconds. The results show the expected strength
-order: more playouts beat fewer, and on 5x5 a lower exploration constant
-(`c=0.4`) beats the default `c=1.0` at the same budget, 7 games to 3.
+order: more playouts beat fewer; at 2000 playouts the default `c=1.0` and
+a lower exploration constant (`c=0.4`) split their games 5 to 5 on 5x5.
 
 The full console output is in
 [`samples/tournament_5x5_console.txt`](samples/tournament_5x5_console.txt)
@@ -177,19 +181,19 @@ like this:
 === game 1 ===
 5x5 Hex: random (red, left-right) vs mcts:200 (blue, top-bottom)
   1. red  c4
-  2. blue c2    (200 playouts, est. win 57%)
+  2. blue e1    (200 playouts, est. win 65%)
   3. red  c3
-  4. blue e3    (200 playouts, est. win 65%)
+  4. blue b3    (200 playouts, est. win 61%)
   ...
- 12. blue a5    (winning move)
+ 16. blue e3    (winning move)
    a b c d e
- 1 R . R B .
-  2 . . B . .
-   3 . B R . B
-    4 R B R . .
-     5 B . R . .
+ 1 R . R . B
+  2 . . B B .
+   3 . B R B B
+    4 R . R R B
+     5 . . R R B
          (R: left-right, B: top-bottom)
-winner: blue (mcts:200) after 12 moves, 0.05s
+winner: blue (mcts:200) after 16 moves, 0.04s
 ```
 
 ### One self-play game
@@ -197,18 +201,20 @@ winner: blue (mcts:200) after 12 moves, 0.05s
 ```
 $ python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:3000:c=0.4 --seed 1
 ...
- 13. red  b7    (3000 playouts, est. win 21%)
- 14. blue a7    (winning move)
+ 21. red  f6    (3000 playouts, est. win 32%)
+ 22. blue g6    (3000 playouts, est. win 86%)
+ 23. red  f7    (3000 playouts, est. win 20%)
+ 24. blue g7    (winning move)
    a b c d e f g
- 1 . . . R B . R
-  2 . . R B . . .
-   3 . . B R . . .
-    4 . . B . . . .
-     5 . R B R . . .
-      6 . B . . . . .
-       7 B R . . . . .
+ 1 . . . . . . B
+  2 . . . R R B B
+   3 . R . . R R B
+    4 . . B . . . B
+     5 . . B . R R B
+      6 R R B . . R B
+       7 . B R . . R B
            (R: left-right, B: top-bottom)
-winner: blue (mcts:3000:c=0.4) after 14 moves, 4.10s
+winner: blue (mcts:3000:c=0.4) after 24 moves, 4.61s
 ```
 
 (Saved in [`samples/selfplay_7x7.txt`](samples/selfplay_7x7.txt).)
@@ -229,12 +235,12 @@ You are red (connect left-right). Enter cells like c3; 'quit' to stop.
      5 . . . . .
          (R: left-right, B: top-bottom)
 red> c3
-engine plays c4 (2000 playouts, est. win 47%)
+engine plays e2 (2000 playouts, est. win 48%)
    a b c d e
  1 . . . . .
-  2 . . . . .
+  2 . . . . B
    3 . . R . .
-    4 . . B . .
+    4 . . . . .
      5 . . . . .
          (R: left-right, B: top-bottom)
 red> quit

@@ -1,25 +1,35 @@
 7x7 Hex: mcts:3000 (red, left-right) vs mcts:3000:c=0.4 (blue, top-bottom)
-  1. red  g1    (3000 playouts, est. win 62%)
-  2. blue c4    (3000 playouts, est. win 50%)
-  3. red  d3    (3000 playouts, est. win 64%)
-  4. blue c3    (3000 playouts, est. win 53%)
-  5. red  c2    (3000 playouts, est. win 60%)
-  6. blue d2    (3000 playouts, est. win 58%)
-  7. red  d1    (3000 playouts, est. win 54%)
-  8. blue e1    (3000 playouts, est. win 68%)
-  9. red  d5    (3000 playouts, est. win 46%)
- 10. blue b6    (3000 playouts, est. win 73%)
- 11. red  b5    (3000 playouts, est. win 40%)
- 12. blue c5    (3000 playouts, est. win 85%)
- 13. red  b7    (3000 playouts, est. win 21%)
- 14. blue a7    (winning move)
+  1. red  a6    (3000 playouts, est. win 61%)
+  2. blue g3    (3000 playouts, est. win 52%)
+  3. red  e5    (3000 playouts, est. win 63%)
+  4. blue c5    (3000 playouts, est. win 48%)
+  5. red  b6    (3000 playouts, est. win 63%)
+  6. blue c6    (3000 playouts, est. win 53%)
+  7. red  e2    (3000 playouts, est. win 55%)
+  8. blue c4    (3000 playouts, est. win 62%)
+  9. red  c7    (3000 playouts, est. win 53%)
+ 10. blue b7    (3000 playouts, est. win 67%)
+ 11. red  b3    (3000 playouts, est. win 39%)
+ 12. blue f2    (3000 playouts, est. win 73%)
+ 13. red  d2    (3000 playouts, est. win 37%)
+ 14. blue g1    (3000 playouts, est. win 73%)
+ 15. red  e3    (3000 playouts, est. win 40%)
+ 16. blue g4    (3000 playouts, est. win 65%)
+ 17. red  f3    (3000 playouts, est. win 53%)
+ 18. blue g2    (3000 playouts, est. win 70%)
+ 19. red  f5    (3000 playouts, est. win 35%)
+ 20. blue g5    (3000 playouts, est. win 76%)
+ 21. red  f6    (3000 playouts, est. win 32%)
+ 22. blue g6    (3000 playouts, est. win 86%)
+ 23. red  f7    (3000 playouts, est. win 20%)
+ 24. blue g7    (winning move)
    a b c d e f g
- 1 . . . R B . R
-  2 . . R B . . .
-   3 . . B R . . .
-    4 . . B . . . .
-     5 . R B R . . .
-      6 . B . . . . .
-       7 B R . . . . .
+ 1 . . . . . . B
+  2 . . . R R B B
+   3 . R . . R R B
+    4 . . B . . . B
+     5 . . B . R R B
+      6 R R B . . R B
+       7 . B R . . R B
            (R: left-right, B: top-bottom)
-winner: blue (mcts:3000:c=0.4) after 14 moves, 4.10s
+winner: blue (mcts:3000:c=0.4) after 24 moves, 4.61s

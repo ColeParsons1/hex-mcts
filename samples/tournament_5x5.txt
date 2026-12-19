@@ -4,401 +4,401 @@ size 5x5, 10 games per pair, seed 7
                             random         mcts:200        mcts:2000  mcts:2000:c=0.4   total   win%
 random                           -                0                0                0    0/30    0.0%
 mcts:200                        10                -                0                1   11/30   36.7%
-mcts:2000                       10               10                -                3   23/30   76.7%
-mcts:2000:c=0.4                 10                9                7                -   26/30   86.7%
+mcts:2000                       10               10                -                5   25/30   83.3%
+mcts:2000:c=0.4                 10                9                5                -   24/30   80.0%
 
 === game 1 ===
 5x5 Hex: random (red, left-right) vs mcts:200 (blue, top-bottom)
   1. red  c4
-  2. blue c2    (200 playouts, est. win 57%)
+  2. blue e1    (200 playouts, est. win 65%)
   3. red  c3
-  4. blue e3    (200 playouts, est. win 65%)
+  4. blue b3    (200 playouts, est. win 61%)
   5. red  a1
-  6. blue b3    (200 playouts, est. win 67%)
+  6. blue e4    (200 playouts, est. win 74%)
   7. red  c1
-  8. blue b4    (200 playouts, est. win 81%)
+  8. blue d3    (200 playouts, est. win 68%)
   9. red  c5
- 10. blue d1    (200 playouts, est. win 83%)
+ 10. blue c2    (200 playouts, est. win 75%)
  11. red  a4
- 12. blue a5    (winning move)
+ 12. blue d2    (200 playouts, est. win 84%)
+ 13. red  d5
+ 14. blue e5    (200 playouts, est. win 88%)
+ 15. red  d4
+ 16. blue e3    (winning move)
    a b c d e
- 1 R . R B .
-  2 . . B . .
-   3 . B R . B
-    4 R B R . .
-     5 B . R . .
+ 1 R . R . B
+  2 . . B B .
+   3 . B R B B
+    4 R . R R B
+     5 . . R R B
          (R: left-right, B: top-bottom)
-winner: blue (mcts:200) after 12 moves, 0.05s
+winner: blue (mcts:200) after 16 moves, 0.04s
 
 === game 2 ===
 5x5 Hex: mcts:200 (red, left-right) vs random (blue, top-bottom)
-  1. red  a5    (200 playouts, est. win 79%)
+  1. red  c3    (200 playouts, est. win 75%)
   2. blue c1
-  3. red  d3    (200 playouts, est. win 80%)
-  4. blue c4
-  5. red  c5    (200 playouts, est. win 75%)
+  3. red  a4    (200 playouts, est. win 89%)
+  4. blue d4
+  5. red  d5    (200 playouts, est. win 85%)
   6. blue e2
-  7. red  c2    (200 playouts, est. win 84%)
+  7. red  e1    (200 playouts, est. win 90%)
   8. blue e5
-  9. red  e4    (200 playouts, est. win 91%)
- 10. blue c3
- 11. red  b2    (200 playouts, est. win 90%)
+  9. red  a5    (200 playouts, est. win 89%)
+ 10. blue d3
+ 11. red  d1    (200 playouts, est. win 83%)
  12. blue b1
- 13. red  d2    (200 playouts, est. win 96%)
+ 13. red  c2    (200 playouts, est. win 100%)
  14. blue a1
- 15. red  a2    (200 playouts, est. win 100%)
- 16. blue d1
- 17. red  e1    (winning move)
+ 15. red  b3    (winning move)
    a b c d e
- 1 B B B B R
-  2 R R R R B
-   3 . . B R .
-    4 . . B . R
-     5 R . R . B
+ 1 B B B R R
+  2 . . R . B
+   3 . R R B .
+    4 R . . B .
+     5 R . . R B
          (R: left-right, B: top-bottom)
-winner: red (mcts:200) after 17 moves, 0.06s
+winner: red (mcts:200) after 15 moves, 0.04s
 
 === game 3 ===
 5x5 Hex: random (red, left-right) vs mcts:200 (blue, top-bottom)
   1. red  a5
-  2. blue c1    (200 playouts, est. win 65%)
+  2. blue a1    (200 playouts, est. win 61%)
   3. red  e5
-  4. blue e1    (200 playouts, est. win 67%)
-  5. red  d2
-  6. blue a1    (200 playouts, est. win 59%)
-  7. red  a4
-  8. blue c4    (200 playouts, est. win 56%)
-  9. red  d4
- 10. blue a2    (200 playouts, est. win 57%)
- 11. red  c3
- 12. blue b4    (200 playouts, est. win 54%)
+  4. blue b5    (200 playouts, est. win 56%)
+  5. red  c2
+  6. blue d2    (200 playouts, est. win 71%)
+  7. red  e3
+  8. blue a3    (200 playouts, est. win 65%)
+  9. red  c4
+ 10. blue b4    (200 playouts, est. win 70%)
+ 11. red  b3
+ 12. blue c3    (200 playouts, est. win 90%)
  13. red  d3
- 14. blue b3    (200 playouts, est. win 42%)
- 15. red  b2
- 16. blue c2    (200 playouts, est. win 83%)
- 17. red  d5
- 18. blue b5    (winning move)
+ 14. blue d1    (winning move)
    a b c d e
- 1 B . B . B
-  2 B R B R .
-   3 . B R R .
-    4 R B B R .
-     5 R B . R R
+ 1 B . . B .
+  2 . . R B .
+   3 B R B R R
+    4 . B R . .
+     5 R B . . R
          (R: left-right, B: top-bottom)
-winner: blue (mcts:200) after 18 moves, 0.06s
+winner: blue (mcts:200) after 14 moves, 0.04s
 
 === game 4 ===
 5x5 Hex: mcts:200 (red, left-right) vs random (blue, top-bottom)
-  1. red  a3    (200 playouts, est. win 77%)
+  1. red  b2    (200 playouts, est. win 73%)
   2. blue d4
-  3. red  e1    (200 playouts, est. win 76%)
+  3. red  d3    (200 playouts, est. win 84%)
   4. blue c1
-  5. red  c2    (200 playouts, est. win 89%)
+  5. red  a3    (200 playouts, est. win 79%)
   6. blue c4
-  7. red  b2    (200 playouts, est. win 94%)
-  8. blue d3
-  9. red  d1    (winning move)
+  7. red  c3    (200 playouts, est. win 87%)
+  8. blue b3
+  9. red  c2    (200 playouts, est. win 82%)
+ 10. blue e4
+ 11. red  e2    (winning move)
    a b c d e
- 1 . . B R R
-  2 . R R . .
-   3 R . . B .
-    4 . . B B .
+ 1 . . B . .
+  2 . R R . R
+   3 R B R R .
+    4 . . B B B
      5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:200) after 9 moves, 0.04s
+winner: red (mcts:200) after 11 moves, 0.03s
 
 === game 5 ===
 5x5 Hex: random (red, left-right) vs mcts:200 (blue, top-bottom)
   1. red  a4
-  2. blue d3    (200 playouts, est. win 71%)
+  2. blue c2    (200 playouts, est. win 67%)
   3. red  c5
-  4. blue a3    (200 playouts, est. win 62%)
+  4. blue b4    (200 playouts, est. win 76%)
   5. red  c3
-  6. blue d2    (200 playouts, est. win 57%)
+  6. blue b3    (200 playouts, est. win 68%)
   7. red  b2
-  8. blue d4    (200 playouts, est. win 73%)
-  9. red  d1
- 10. blue e1    (200 playouts, est. win 78%)
- 11. red  c4
- 12. blue d5    (winning move)
+  8. blue a1    (200 playouts, est. win 89%)
+  9. red  e1
+ 10. blue d1    (200 playouts, est. win 81%)
+ 11. red  d4
+ 12. blue a5    (winning move)
    a b c d e
- 1 . . . R B
-  2 . R . B .
-   3 B . R B .
-    4 R . R B .
-     5 . . R B .
+ 1 B . . B R
+  2 . R B . .
+   3 . B R . .
+    4 R B . R .
+     5 B . R . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:200) after 12 moves, 0.04s
+winner: blue (mcts:200) after 12 moves, 0.03s
 
 === game 6 ===
 5x5 Hex: mcts:200 (red, left-right) vs random (blue, top-bottom)
-  1. red  b4    (200 playouts, est. win 80%)
+  1. red  c3    (200 playouts, est. win 80%)
   2. blue b5
-  3. red  d2    (200 playouts, est. win 80%)
+  3. red  a2    (200 playouts, est. win 80%)
   4. blue d5
-  5. red  e1    (200 playouts, est. win 86%)
-  6. blue a2
-  7. red  e4    (200 playouts, est. win 94%)
-  8. blue b3
-  9. red  d1    (200 playouts, est. win 83%)
- 10. blue a4
- 11. red  a5    (200 playouts, est. win 82%)
- 12. blue c4
- 13. red  c3    (winning move)
+  5. red  e1    (200 playouts, est. win 88%)
+  6. blue b2
+  7. red  d2    (200 playouts, est. win 76%)
+  8. blue d3
+  9. red  a3    (200 playouts, est. win 96%)
+ 10. blue c4
+ 11. red  b3    (winning move)
    a b c d e
- 1 . . . R R
-  2 B . . R .
-   3 . B R . .
-    4 B R B . R
-     5 R B . B .
+ 1 . . . . R
+  2 R B . R .
+   3 R R R B .
+    4 . . B . .
+     5 . B . B .
          (R: left-right, B: top-bottom)
-winner: red (mcts:200) after 13 moves, 0.05s
+winner: red (mcts:200) after 11 moves, 0.03s
 
 === game 7 ===
 5x5 Hex: random (red, left-right) vs mcts:200 (blue, top-bottom)
   1. red  b3
-  2. blue d3    (200 playouts, est. win 65%)
-  3. red  a3
-  4. blue d2    (200 playouts, est. win 79%)
+  2. blue d1    (200 playouts, est. win 60%)
+  3. red  c3
+  4. blue a3    (200 playouts, est. win 52%)
   5. red  a1
-  6. blue e1    (200 playouts, est. win 73%)
-  7. red  e2
-  8. blue c4    (200 playouts, est. win 100%)
+  6. blue a5    (200 playouts, est. win 64%)
+  7. red  d2
+  8. blue a4    (200 playouts, est. win 68%)
   9. red  b4
- 10. blue b5    (winning move)
+ 10. blue b2    (200 playouts, est. win 90%)
+ 11. red  e2
+ 12. blue b1    (winning move)
    a b c d e
- 1 R . . . B
-  2 . . . B R
-   3 R R . B .
-    4 . R B . .
-     5 . B . . .
+ 1 R B . B .
+  2 . B . R R
+   3 B R R . .
+    4 B R . . .
+     5 B . . . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:200) after 10 moves, 0.04s
+winner: blue (mcts:200) after 12 moves, 0.03s
 
 === game 8 ===
 5x5 Hex: mcts:200 (red, left-right) vs random (blue, top-bottom)
-  1. red  e1    (200 playouts, est. win 71%)
+  1. red  e1    (200 playouts, est. win 77%)
   2. blue b5
-  3. red  b4    (200 playouts, est. win 83%)
+  3. red  a3    (200 playouts, est. win 69%)
   4. blue c2
-  5. red  a2    (200 playouts, est. win 79%)
+  5. red  b4    (200 playouts, est. win 71%)
   6. blue b1
-  7. red  c1    (200 playouts, est. win 83%)
+  7. red  c4    (200 playouts, est. win 80%)
   8. blue c5
-  9. red  d2    (200 playouts, est. win 90%)
- 10. blue c4
- 11. red  c3    (200 playouts, est. win 91%)
+  9. red  a4    (200 playouts, est. win 100%)
+ 10. blue e3
+ 11. red  d4    (200 playouts, est. win 96%)
  12. blue e5
- 13. red  a4    (winning move)
+ 13. red  e4    (winning move)
    a b c d e
- 1 . B R . R
-  2 R . B R .
-   3 . . R . .
-    4 R R B . .
+ 1 . B . . R
+  2 . . B . .
+   3 R . . . B
+    4 R R R R R
      5 . B B . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:200) after 13 moves, 0.05s
+winner: red (mcts:200) after 13 moves, 0.04s
 
 === game 9 ===
 5x5 Hex: random (red, left-right) vs mcts:200 (blue, top-bottom)
   1. red  c4
-  2. blue b4    (200 playouts, est. win 69%)
-  3. red  b5
-  4. blue e4    (200 playouts, est. win 62%)
+  2. blue d5    (200 playouts, est. win 61%)
+  3. red  a5
+  4. blue b5    (200 playouts, est. win 56%)
   5. red  d3
-  6. blue a5    (200 playouts, est. win 71%)
+  6. blue c2    (200 playouts, est. win 60%)
   7. red  d4
-  8. blue c1    (200 playouts, est. win 78%)
-  9. red  d1
- 10. blue b3    (200 playouts, est. win 88%)
+  8. blue b4    (200 playouts, est. win 79%)
+  9. red  c1
+ 10. blue d1    (200 playouts, est. win 89%)
  11. red  c3
- 12. blue b2    (winning move)
+ 12. blue b3    (winning move)
    a b c d e
- 1 . . B R .
-  2 . B . . .
+ 1 . . R B .
+  2 . . B . .
    3 . B R R .
-    4 . B R R B
-     5 B R . . .
+    4 . B R R .
+     5 R B . B .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:200) after 12 moves, 0.04s
+winner: blue (mcts:200) after 12 moves, 0.03s
 
 === game 10 ===
 5x5 Hex: mcts:200 (red, left-right) vs random (blue, top-bottom)
-  1. red  c4    (200 playouts, est. win 88%)
-  2. blue b3
-  3. red  c3    (200 playouts, est. win 83%)
+  1. red  d1    (200 playouts, est. win 82%)
+  2. blue c3
+  3. red  a5    (200 playouts, est. win 89%)
   4. blue b1
-  5. red  a4    (200 playouts, est. win 79%)
+  5. red  b2    (200 playouts, est. win 80%)
   6. blue a1
-  7. red  d3    (200 playouts, est. win 89%)
+  7. red  e1    (200 playouts, est. win 93%)
   8. blue c1
-  9. red  b4    (200 playouts, est. win 92%)
- 10. blue e2
- 11. red  e3    (winning move)
+  9. red  c2    (200 playouts, est. win 96%)
+ 10. blue e3
+ 11. red  a2    (winning move)
    a b c d e
- 1 B B B . .
-  2 . . . . B
-   3 . B R R R
-    4 R R R . .
-     5 . . . . .
+ 1 B B B R R
+  2 R R R . .
+   3 . . B . B
+    4 . . . . .
+     5 R . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:200) after 11 moves, 0.04s
+winner: red (mcts:200) after 11 moves, 0.03s
 
 === game 11 ===
 5x5 Hex: random (red, left-right) vs mcts:2000 (blue, top-bottom)
   1. red  c5
-  2. blue b2    (2000 playouts, est. win 51%)
+  2. blue b5    (2000 playouts, est. win 57%)
   3. red  d1
-  4. blue a5    (2000 playouts, est. win 54%)
-  5. red  b5
-  6. blue a4    (2000 playouts, est. win 70%)
+  4. blue c4    (2000 playouts, est. win 57%)
+  5. red  a5
+  6. blue e1    (2000 playouts, est. win 70%)
   7. red  b1
-  8. blue c1    (2000 playouts, est. win 78%)
+  8. blue d2    (2000 playouts, est. win 79%)
   9. red  e2
- 10. blue a3    (winning move)
+ 10. blue c3    (winning move)
    a b c d e
- 1 . R B R .
-  2 . B . . R
-   3 B . . . .
-    4 B . . . .
-     5 B R R . .
+ 1 . R . R B
+  2 . . . B R
+   3 . . B . .
+    4 . . B . .
+     5 R B R . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.40s
+winner: blue (mcts:2000) after 10 moves, 0.30s
 
 === game 12 ===
 5x5 Hex: mcts:2000 (red, left-right) vs random (blue, top-bottom)
-  1. red  d3    (2000 playouts, est. win 66%)
+  1. red  c2    (2000 playouts, est. win 64%)
   2. blue b2
-  3. red  c3    (2000 playouts, est. win 72%)
-  4. blue d2
-  5. red  b3    (2000 playouts, est. win 79%)
-  6. blue a3
-  7. red  a4    (2000 playouts, est. win 91%)
+  3. red  b3    (2000 playouts, est. win 71%)
+  4. blue e2
+  5. red  e1    (2000 playouts, est. win 75%)
+  6. blue d3
+  7. red  d1    (2000 playouts, est. win 88%)
   8. blue e5
-  9. red  e2    (winning move)
+  9. red  a3    (winning move)
    a b c d e
- 1 . . . . .
-  2 . B . B R
-   3 B R R R .
-    4 R . . . .
+ 1 . . . R R
+  2 . B R . B
+   3 R R . B .
+    4 . . . . .
      5 . . . . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.44s
+winner: red (mcts:2000) after 9 moves, 0.33s
 
 === game 13 ===
 5x5 Hex: random (red, left-right) vs mcts:2000 (blue, top-bottom)
   1. red  d3
-  2. blue a5    (2000 playouts, est. win 47%)
-  3. red  c3
-  4. blue b3    (2000 playouts, est. win 52%)
+  2. blue c3    (2000 playouts, est. win 49%)
+  3. red  e3
+  4. blue c4    (2000 playouts, est. win 62%)
   5. red  c5
-  6. blue a4    (2000 playouts, est. win 71%)
+  6. blue b5    (2000 playouts, est. win 70%)
   7. red  e5
-  8. blue c2    (2000 playouts, est. win 91%)
-  9. red  c4
+  8. blue c2    (2000 playouts, est. win 89%)
+  9. red  b4
  10. blue c1    (winning move)
    a b c d e
  1 . . B . .
   2 . . B . .
-   3 . B R R .
-    4 B . R . .
-     5 B . R . R
+   3 . . B R R
+    4 . R B . .
+     5 . B R . R
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.39s
+winner: blue (mcts:2000) after 10 moves, 0.35s
 
 === game 14 ===
 5x5 Hex: mcts:2000 (red, left-right) vs random (blue, top-bottom)
-  1. red  e1    (2000 playouts, est. win 65%)
+  1. red  d2    (2000 playouts, est. win 67%)
   2. blue a1
-  3. red  a2    (2000 playouts, est. win 72%)
-  4. blue e3
-  5. red  c2    (2000 playouts, est. win 81%)
+  3. red  b4    (2000 playouts, est. win 75%)
+  4. blue d3
+  5. red  c3    (2000 playouts, est. win 78%)
   6. blue c4
-  7. red  d2    (2000 playouts, est. win 90%)
+  7. red  e2    (2000 playouts, est. win 89%)
   8. blue c5
-  9. red  b2    (winning move)
+  9. red  a4    (winning move)
    a b c d e
- 1 B . . . R
-  2 R R R R .
-   3 . . . . B
-    4 . . B . .
+ 1 B . . . .
+  2 . . . R R
+   3 . . R B .
+    4 R R B . .
      5 . . B . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.41s
+winner: red (mcts:2000) after 9 moves, 0.39s
 
 === game 15 ===
 5x5 Hex: random (red, left-right) vs mcts:2000 (blue, top-bottom)
   1. red  c5
-  2. blue a5    (2000 playouts, est. win 56%)
-  3. red  b4
-  4. blue a4    (2000 playouts, est. win 60%)
+  2. blue a4    (2000 playouts, est. win 50%)
+  3. red  c4
+  4. blue a5    (2000 playouts, est. win 62%)
   5. red  c2
-  6. blue b2    (2000 playouts, est. win 67%)
+  6. blue b2    (2000 playouts, est. win 69%)
   7. red  b1
-  8. blue c1    (2000 playouts, est. win 76%)
+  8. blue c1    (2000 playouts, est. win 72%)
   9. red  e4
  10. blue a3    (winning move)
    a b c d e
  1 . R B . .
   2 . B R . .
    3 B . . . .
-    4 B R . . R
+    4 B . R . R
      5 B . R . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.41s
+winner: blue (mcts:2000) after 10 moves, 0.35s
 
 === game 16 ===
 5x5 Hex: mcts:2000 (red, left-right) vs random (blue, top-bottom)
-  1. red  d1    (2000 playouts, est. win 67%)
+  1. red  d3    (2000 playouts, est. win 68%)
   2. blue a1
-  3. red  b4    (2000 playouts, est. win 68%)
+  3. red  c2    (2000 playouts, est. win 78%)
   4. blue e4
-  5. red  e1    (2000 playouts, est. win 76%)
+  5. red  a2    (2000 playouts, est. win 80%)
   6. blue b3
-  7. red  c3    (2000 playouts, est. win 84%)
-  8. blue a4
-  9. red  a5    (2000 playouts, est. win 96%)
- 10. blue b2
- 11. red  c2    (winning move)
+  7. red  b2    (2000 playouts, est. win 78%)
+  8. blue b4
+  9. red  e2    (2000 playouts, est. win 91%)
+ 10. blue e1
+ 11. red  d2    (winning move)
    a b c d e
- 1 B . . R R
-  2 . B R . .
-   3 . B R . .
-    4 B R . . B
-     5 R . . . .
+ 1 B . . . B
+  2 R R R R R
+   3 . B . R .
+    4 . B . . B
+     5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 11 moves, 0.56s
+winner: red (mcts:2000) after 11 moves, 0.45s
 
 === game 17 ===
 5x5 Hex: random (red, left-right) vs mcts:2000 (blue, top-bottom)
   1. red  a2
-  2. blue c2    (2000 playouts, est. win 55%)
+  2. blue d2    (2000 playouts, est. win 56%)
   3. red  a4
-  4. blue b4    (2000 playouts, est. win 63%)
+  4. blue c4    (2000 playouts, est. win 65%)
   5. red  e3
-  6. blue b3    (2000 playouts, est. win 72%)
+  6. blue d3    (2000 playouts, est. win 76%)
   7. red  e5
-  8. blue b5    (2000 playouts, est. win 88%)
+  8. blue b5    (2000 playouts, est. win 86%)
   9. red  e1
- 10. blue c1    (winning move)
+ 10. blue d1    (winning move)
    a b c d e
- 1 . . B . R
-  2 R . B . .
-   3 . B . . R
-    4 R B . . .
+ 1 . . . B R
+  2 R . . B .
+   3 . . . B R
+    4 R . B . .
      5 . B . . R
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.43s
+winner: blue (mcts:2000) after 10 moves, 0.32s
 
 === game 18 ===
 5x5 Hex: mcts:2000 (red, left-right) vs random (blue, top-bottom)
-  1. red  c3    (2000 playouts, est. win 67%)
+  1. red  d2    (2000 playouts, est. win 62%)
   2. blue c1
-  3. red  d2    (2000 playouts, est. win 72%)
+  3. red  c3    (2000 playouts, est. win 75%)
   4. blue b2
-  5. red  b4    (2000 playouts, est. win 74%)
+  5. red  b4    (2000 playouts, est. win 75%)
   6. blue b3
-  7. red  a5    (2000 playouts, est. win 93%)
+  7. red  a5    (2000 playouts, est. win 89%)
   8. blue b5
   9. red  e1    (winning move)
    a b c d e
@@ -408,40 +408,42 @@ winner: blue (mcts:2000) after 10 moves, 0.43s
     4 . R . . .
      5 R B . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.41s
+winner: red (mcts:2000) after 9 moves, 0.33s
 
 === game 19 ===
 5x5 Hex: random (red, left-right) vs mcts:2000 (blue, top-bottom)
   1. red  a4
-  2. blue d2    (2000 playouts, est. win 51%)
+  2. blue b2    (2000 playouts, est. win 51%)
   3. red  d4
-  4. blue b4    (2000 playouts, est. win 57%)
+  4. blue d2    (2000 playouts, est. win 50%)
   5. red  e5
-  6. blue a5    (2000 playouts, est. win 74%)
-  7. red  e4
-  8. blue c3    (2000 playouts, est. win 86%)
+  6. blue b4    (2000 playouts, est. win 62%)
+  7. red  a5
+  8. blue b5    (2000 playouts, est. win 72%)
   9. red  b1
- 10. blue d1    (winning move)
+ 10. blue b3    (2000 playouts, est. win 87%)
+ 11. red  d3
+ 12. blue c1    (winning move)
    a b c d e
- 1 . R . B .
-  2 . . . B .
-   3 . . B . .
-    4 R B . R R
-     5 B . . . R
+ 1 . R B . .
+  2 . B . B .
+   3 . B . R .
+    4 R B . R .
+     5 R B . . R
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.43s
+winner: blue (mcts:2000) after 12 moves, 0.44s
 
 === game 20 ===
 5x5 Hex: mcts:2000 (red, left-right) vs random (blue, top-bottom)
-  1. red  d2    (2000 playouts, est. win 67%)
+  1. red  c3    (2000 playouts, est. win 67%)
   2. blue e5
-  3. red  c3    (2000 playouts, est. win 75%)
+  3. red  e1    (2000 playouts, est. win 72%)
   4. blue a1
-  5. red  a5    (2000 playouts, est. win 80%)
+  5. red  a5    (2000 playouts, est. win 85%)
   6. blue a4
-  7. red  b4    (2000 playouts, est. win 92%)
+  7. red  b4    (2000 playouts, est. win 89%)
   8. blue e2
-  9. red  e1    (winning move)
+  9. red  d2    (winning move)
    a b c d e
  1 B . . . R
   2 . . . R B
@@ -449,857 +451,871 @@ winner: blue (mcts:2000) after 10 moves, 0.43s
     4 B R . . .
      5 R . . . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.47s
+winner: red (mcts:2000) after 9 moves, 0.33s
 
 === game 21 ===
 5x5 Hex: random (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
   1. red  a4
-  2. blue b4    (2000 playouts, est. win 52%)
+  2. blue b4    (2000 playouts, est. win 51%)
   3. red  b3
-  4. blue d2    (2000 playouts, est. win 49%)
+  4. blue d2    (2000 playouts, est. win 47%)
   5. red  c1
-  6. blue c3    (2000 playouts, est. win 68%)
+  6. blue c3    (2000 playouts, est. win 67%)
   7. red  b2
-  8. blue d1    (2000 playouts, est. win 90%)
-  9. red  e1
+  8. blue e1    (2000 playouts, est. win 90%)
+  9. red  d1
  10. blue a5    (winning move)
    a b c d e
- 1 . . R B R
+ 1 . . R R B
   2 . R . B .
    3 . R B . .
     4 R B . . .
      5 B . . . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.43s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.35s
 
 === game 22 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs random (blue, top-bottom)
-  1. red  e1    (2000 playouts, est. win 61%)
+  1. red  d2    (2000 playouts, est. win 64%)
   2. blue a3
-  3. red  a5    (2000 playouts, est. win 66%)
+  3. red  b3    (2000 playouts, est. win 65%)
   4. blue a1
-  5. red  c4    (2000 playouts, est. win 78%)
+  5. red  a4    (2000 playouts, est. win 79%)
   6. blue b5
-  7. red  b4    (2000 playouts, est. win 90%)
-  8. blue b2
-  9. red  d4    (2000 playouts, est. win 98%)
- 10. blue d2
- 11. red  e3    (winning move)
+  7. red  c3    (2000 playouts, est. win 90%)
+  8. blue a2
+  9. red  e1    (winning move)
    a b c d e
  1 B . . . R
-  2 . B . B .
-   3 B . . . R
-    4 . R R R .
-     5 R B . . .
+  2 B . . R .
+   3 B R R . .
+    4 R . . . .
+     5 . B . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 11 moves, 0.58s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.35s
 
 === game 23 ===
 5x5 Hex: random (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
   1. red  d5
-  2. blue b5    (2000 playouts, est. win 52%)
-  3. red  a5
-  4. blue b4    (2000 playouts, est. win 60%)
+  2. blue a5    (2000 playouts, est. win 52%)
+  3. red  b5
+  4. blue a4    (2000 playouts, est. win 65%)
   5. red  a2
-  6. blue e1    (2000 playouts, est. win 72%)
+  6. blue b2    (2000 playouts, est. win 71%)
   7. red  a1
-  8. blue e2    (2000 playouts, est. win 82%)
+  8. blue a3    (2000 playouts, est. win 88%)
   9. red  b1
- 10. blue c3    (2000 playouts, est. win 93%)
- 11. red  e4
- 12. blue d2    (winning move)
+ 10. blue c1    (winning move)
    a b c d e
- 1 R R . . B
-  2 R . . B B
-   3 . . B . .
-    4 . B . . R
-     5 R B . R .
+ 1 R R B . .
+  2 R B . . .
+   3 B . . . .
+    4 B . . . .
+     5 B R . R .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 12 moves, 0.56s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.37s
 
 === game 24 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs random (blue, top-bottom)
-  1. red  d2    (2000 playouts, est. win 64%)
+  1. red  e1    (2000 playouts, est. win 64%)
   2. blue a5
-  3. red  c2    (2000 playouts, est. win 66%)
-  4. blue b2
-  5. red  b3    (2000 playouts, est. win 72%)
+  3. red  c3    (2000 playouts, est. win 62%)
+  4. blue c2
+  5. red  b3    (2000 playouts, est. win 68%)
   6. blue a4
-  7. red  a3    (2000 playouts, est. win 91%)
+  7. red  a3    (2000 playouts, est. win 86%)
   8. blue e5
-  9. red  e1    (winning move)
+  9. red  d2    (winning move)
    a b c d e
  1 . . . . R
-  2 . B R R .
-   3 R R . . .
+  2 . . B R .
+   3 R R R . .
     4 B . . . .
      5 B . . . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.46s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.37s
 
 === game 25 ===
 5x5 Hex: random (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
   1. red  a5
-  2. blue b5    (2000 playouts, est. win 46%)
+  2. blue d3    (2000 playouts, est. win 45%)
   3. red  d1
-  4. blue b4    (2000 playouts, est. win 50%)
+  4. blue d4    (2000 playouts, est. win 48%)
   5. red  d2
-  6. blue b2    (2000 playouts, est. win 63%)
+  6. blue a4    (2000 playouts, est. win 43%)
   7. red  b1
-  8. blue c1    (2000 playouts, est. win 56%)
-  9. red  d4
- 10. blue b3    (winning move)
+  8. blue c3    (2000 playouts, est. win 40%)
+  9. red  e4
+ 10. blue e2    (2000 playouts, est. win 52%)
+ 11. red  c2
+ 12. blue e1    (2000 playouts, est. win 91%)
+ 13. red  b3
+ 14. blue c5    (winning move)
    a b c d e
- 1 . R B R .
-  2 . B . R .
-   3 . B . . .
-    4 . B . R .
-     5 R B . . .
+ 1 . R . R B
+  2 . . R R B
+   3 . R B B .
+    4 B . . B R
+     5 R . B . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.41s
+winner: blue (mcts:2000:c=0.4) after 14 moves, 0.53s
 
 === game 26 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs random (blue, top-bottom)
-  1. red  c3    (2000 playouts, est. win 68%)
+  1. red  b3    (2000 playouts, est. win 61%)
   2. blue b5
-  3. red  d3    (2000 playouts, est. win 69%)
+  3. red  d2    (2000 playouts, est. win 72%)
   4. blue a4
-  5. red  c1    (2000 playouts, est. win 67%)
+  5. red  a3    (2000 playouts, est. win 74%)
   6. blue e5
-  7. red  b4    (2000 playouts, est. win 74%)
+  7. red  e1    (2000 playouts, est. win 88%)
   8. blue a1
-  9. red  a5    (2000 playouts, est. win 92%)
- 10. blue a3
- 11. red  e2    (winning move)
+  9. red  c2    (winning move)
    a b c d e
- 1 B . R . .
-  2 . . . . R
-   3 B . R R .
-    4 B R . . .
-     5 R B . . B
+ 1 B . . . R
+  2 . . R R .
+   3 R R . . .
+    4 B . . . .
+     5 . B . . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 11 moves, 0.54s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.35s
 
 === game 27 ===
 5x5 Hex: random (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
   1. red  e4
-  2. blue b4    (2000 playouts, est. win 47%)
+  2. blue d4    (2000 playouts, est. win 51%)
   3. red  a1
-  4. blue c2    (2000 playouts, est. win 64%)
+  4. blue d3    (2000 playouts, est. win 60%)
   5. red  a5
-  6. blue b5    (2000 playouts, est. win 76%)
+  6. blue d5    (2000 playouts, est. win 68%)
   7. red  e3
-  8. blue b3    (2000 playouts, est. win 89%)
+  8. blue e1    (2000 playouts, est. win 88%)
   9. red  e2
- 10. blue c1    (winning move)
+ 10. blue d2    (winning move)
    a b c d e
- 1 R . B . .
-  2 . . B . R
-   3 . B . . R
-    4 . B . . R
-     5 R B . . .
+ 1 R . . . B
+  2 . . . B R
+   3 . . . B R
+    4 . . . B R
+     5 R . . B .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.48s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.39s
 
 === game 28 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs random (blue, top-bottom)
-  1. red  b4    (2000 playouts, est. win 65%)
+  1. red  c4    (2000 playouts, est. win 63%)
   2. blue e4
-  3. red  a4    (2000 playouts, est. win 69%)
+  3. red  d3    (2000 playouts, est. win 69%)
   4. blue d2
-  5. red  d3    (2000 playouts, est. win 69%)
+  5. red  e3    (2000 playouts, est. win 72%)
   6. blue c1
-  7. red  c3    (2000 playouts, est. win 86%)
+  7. red  b4    (2000 playouts, est. win 88%)
   8. blue e5
-  9. red  e2    (winning move)
+  9. red  a4    (winning move)
    a b c d e
  1 . . B . .
-  2 . . . B R
-   3 . . R R .
-    4 R R . . B
+  2 . . . B .
+   3 . . . R R
+    4 R R R . B
      5 . . . . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.48s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.35s
 
 === game 29 ===
 5x5 Hex: random (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
   1. red  c4
-  2. blue a5    (2000 playouts, est. win 46%)
+  2. blue b4    (2000 playouts, est. win 46%)
   3. red  c1
-  4. blue b4    (2000 playouts, est. win 53%)
+  4. blue d2    (2000 playouts, est. win 55%)
   5. red  d1
-  6. blue e1    (2000 playouts, est. win 59%)
-  7. red  e3
-  8. blue d2    (2000 playouts, est. win 67%)
+  6. blue e1    (2000 playouts, est. win 63%)
+  7. red  a4
+  8. blue c3    (2000 playouts, est. win 84%)
   9. red  c5
- 10. blue c3    (winning move)
+ 10. blue a5    (winning move)
    a b c d e
  1 . . R R B
   2 . . . B .
-   3 . . B . R
-    4 . B R . .
+   3 . . B . .
+    4 R B R . .
      5 B . R . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.46s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.36s
 
 === game 30 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs random (blue, top-bottom)
-  1. red  b4    (2000 playouts, est. win 64%)
+  1. red  e1    (2000 playouts, est. win 64%)
   2. blue b1
-  3. red  c4    (2000 playouts, est. win 72%)
+  3. red  b2    (2000 playouts, est. win 68%)
   4. blue e5
-  5. red  a5    (2000 playouts, est. win 80%)
+  5. red  c2    (2000 playouts, est. win 79%)
   6. blue d1
-  7. red  d3    (2000 playouts, est. win 90%)
+  7. red  d2    (2000 playouts, est. win 91%)
   8. blue b5
-  9. red  e2    (winning move)
+  9. red  a2    (winning move)
    a b c d e
- 1 . B . B .
-  2 . . . . R
-   3 . . . R .
-    4 . R R . .
-     5 R B . . B
+ 1 . B . B R
+  2 R R R R .
+   3 . . . . .
+    4 . . . . .
+     5 . B . . B
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.46s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.38s
 
 === game 31 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  c2    (200 playouts, est. win 79%)
-  2. blue a5    (2000 playouts, est. win 48%)
-  3. red  b2    (200 playouts, est. win 77%)
-  4. blue d2    (2000 playouts, est. win 48%)
-  5. red  c4    (200 playouts, est. win 69%)
-  6. blue d3    (2000 playouts, est. win 56%)
-  7. red  b1    (200 playouts, est. win 68%)
-  8. blue d4    (2000 playouts, est. win 66%)
-  9. red  e1    (200 playouts, est. win 62%)
- 10. blue d1    (2000 playouts, est. win 89%)
- 11. red  d5    (200 playouts, est. win 22%)
- 12. blue c5    (winning move)
+  1. red  b2    (200 playouts, est. win 77%)
+  2. blue c2    (2000 playouts, est. win 49%)
+  3. red  e2    (200 playouts, est. win 82%)
+  4. blue b4    (2000 playouts, est. win 60%)
+  5. red  a4    (200 playouts, est. win 65%)
+  6. blue b3    (2000 playouts, est. win 70%)
+  7. red  a5    (200 playouts, est. win 45%)
+  8. blue b5    (2000 playouts, est. win 82%)
+  9. red  c1    (200 playouts, est. win 27%)
+ 10. blue d1    (winning move)
    a b c d e
- 1 . R . B R
-  2 . R R B .
-   3 . . . B .
-    4 . . R B .
-     5 B . B R .
+ 1 . . R B .
+  2 . R B . R
+   3 . B . . .
+    4 R B . . .
+     5 R B . . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 12 moves, 0.63s
+winner: blue (mcts:2000) after 10 moves, 0.37s
 
 === game 32 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  c3    (2000 playouts, est. win 67%)
-  2. blue e1    (200 playouts, est. win 54%)
-  3. red  d4    (2000 playouts, est. win 67%)
-  4. blue a2    (200 playouts, est. win 65%)
-  5. red  a5    (2000 playouts, est. win 72%)
-  6. blue c4    (200 playouts, est. win 50%)
-  7. red  d3    (2000 playouts, est. win 77%)
-  8. blue b4    (200 playouts, est. win 37%)
-  9. red  b3    (2000 playouts, est. win 80%)
- 10. blue a3    (200 playouts, est. win 45%)
- 11. red  a4    (2000 playouts, est. win 93%)
- 12. blue e3    (200 playouts, est. win 14%)
- 13. red  e2    (winning move)
+  1. red  d1    (2000 playouts, est. win 65%)
+  2. blue d3    (200 playouts, est. win 65%)
+  3. red  e1    (2000 playouts, est. win 73%)
+  4. blue c3    (200 playouts, est. win 40%)
+  5. red  c1    (2000 playouts, est. win 78%)
+  6. blue a3    (200 playouts, est. win 35%)
+  7. red  a2    (2000 playouts, est. win 88%)
+  8. blue b2    (200 playouts, est. win 33%)
+  9. red  b1    (winning move)
    a b c d e
- 1 . . . . B
-  2 B . . . R
-   3 B R R R B
-    4 R B B R .
-     5 R . . . .
+ 1 . R R R R
+  2 R B . . .
+   3 B . B B .
+    4 . . . . .
+     5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 13 moves, 0.76s
+winner: red (mcts:2000) after 9 moves, 0.39s
 
 === game 33 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  b4    (200 playouts, est. win 77%)
-  2. blue d3    (2000 playouts, est. win 50%)
-  3. red  c3    (200 playouts, est. win 79%)
-  4. blue e1    (2000 playouts, est. win 50%)
-  5. red  e2    (200 playouts, est. win 69%)
-  6. blue d2    (2000 playouts, est. win 71%)
-  7. red  c4    (200 playouts, est. win 56%)
-  8. blue d4    (2000 playouts, est. win 82%)
-  9. red  d5    (200 playouts, est. win 30%)
- 10. blue c5    (winning move)
+  1. red  d5    (200 playouts, est. win 80%)
+  2. blue b3    (2000 playouts, est. win 54%)
+  3. red  c2    (200 playouts, est. win 67%)
+  4. blue c4    (2000 playouts, est. win 55%)
+  5. red  e2    (200 playouts, est. win 67%)
+  6. blue b2    (2000 playouts, est. win 61%)
+  7. red  e3    (200 playouts, est. win 55%)
+  8. blue b4    (2000 playouts, est. win 79%)
+  9. red  a5    (200 playouts, est. win 50%)
+ 10. blue c5    (2000 playouts, est. win 87%)
+ 11. red  c1    (200 playouts, est. win 22%)
+ 12. blue b1    (winning move)
    a b c d e
- 1 . . . . B
-  2 . . . B R
-   3 . . R B .
-    4 . R R B .
-     5 . . B R .
+ 1 . B R . .
+  2 . B R . R
+   3 . B . . R
+    4 . B B . .
+     5 R . B R .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.54s
+winner: blue (mcts:2000) after 12 moves, 0.45s
 
 === game 34 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  a5    (2000 playouts, est. win 69%)
-  2. blue b5    (200 playouts, est. win 71%)
-  3. red  c3    (2000 playouts, est. win 66%)
-  4. blue e1    (200 playouts, est. win 70%)
-  5. red  d3    (2000 playouts, est. win 70%)
-  6. blue b3    (200 playouts, est. win 40%)
-  7. red  b4    (2000 playouts, est. win 85%)
-  8. blue e2    (200 playouts, est. win 26%)
-  9. red  e3    (winning move)
+  1. red  d2    (2000 playouts, est. win 69%)
+  2. blue c2    (200 playouts, est. win 57%)
+  3. red  b5    (2000 playouts, est. win 62%)
+  4. blue d1    (200 playouts, est. win 65%)
+  5. red  c3    (2000 playouts, est. win 68%)
+  6. blue e2    (200 playouts, est. win 47%)
+  7. red  a5    (2000 playouts, est. win 81%)
+  8. blue d3    (200 playouts, est. win 45%)
+  9. red  e1    (2000 playouts, est. win 94%)
+ 10. blue b4    (200 playouts, est. win 10%)
+ 11. red  c4    (winning move)
    a b c d e
- 1 . . . . B
-  2 . . . . B
-   3 . B R R R
-    4 . R . . .
-     5 R B . . .
+ 1 . . . B R
+  2 . . B R B
+   3 . . R B .
+    4 . B R . .
+     5 R R . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.48s
+winner: red (mcts:2000) after 11 moves, 0.49s
 
 === game 35 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  d2    (200 playouts, est. win 77%)
-  2. blue e1    (2000 playouts, est. win 45%)
-  3. red  d1    (200 playouts, est. win 80%)
-  4. blue e2    (2000 playouts, est. win 56%)
-  5. red  e3    (200 playouts, est. win 55%)
-  6. blue d3    (2000 playouts, est. win 75%)
-  7. red  c4    (200 playouts, est. win 57%)
-  8. blue d4    (2000 playouts, est. win 88%)
-  9. red  c5    (200 playouts, est. win 17%)
- 10. blue d5    (winning move)
+  1. red  d2    (200 playouts, est. win 83%)
+  2. blue b2    (2000 playouts, est. win 48%)
+  3. red  c3    (200 playouts, est. win 83%)
+  4. blue b3    (2000 playouts, est. win 49%)
+  5. red  d4    (200 playouts, est. win 78%)
+  6. blue b4    (2000 playouts, est. win 71%)
+  7. red  c1    (200 playouts, est. win 52%)
+  8. blue b1    (2000 playouts, est. win 79%)
+  9. red  a5    (200 playouts, est. win 33%)
+ 10. blue b5    (winning move)
    a b c d e
- 1 . . . R B
-  2 . . . R B
-   3 . . . B R
-    4 . . R B .
-     5 . . R B .
+ 1 . B R . .
+  2 . B . R .
+   3 . B R . .
+    4 . B . R .
+     5 R B . . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.48s
+winner: blue (mcts:2000) after 10 moves, 0.37s
 
 === game 36 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  d3    (2000 playouts, est. win 65%)
-  2. blue d4    (200 playouts, est. win 53%)
-  3. red  e2    (2000 playouts, est. win 72%)
-  4. blue d2    (200 playouts, est. win 56%)
-  5. red  c3    (2000 playouts, est. win 78%)
-  6. blue e3    (200 playouts, est. win 35%)
-  7. red  b3    (2000 playouts, est. win 94%)
-  8. blue a4    (200 playouts, est. win 13%)
-  9. red  a3    (winning move)
+  1. red  e1    (2000 playouts, est. win 67%)
+  2. blue a3    (200 playouts, est. win 67%)
+  3. red  a4    (2000 playouts, est. win 72%)
+  4. blue d4    (200 playouts, est. win 53%)
+  5. red  c2    (2000 playouts, est. win 71%)
+  6. blue d2    (200 playouts, est. win 40%)
+  7. red  d1    (2000 playouts, est. win 87%)
+  8. blue b3    (forced block)
+  9. red  b2    (2000 playouts, est. win 81%)
+ 10. blue a2    (forced block)
+ 11. red  b4    (2000 playouts, est. win 70%)
+ 12. blue c3    (forced block)
+ 13. red  c4    (2000 playouts, est. win 62%)
+ 14. blue a1    (200 playouts, est. win 59%)
+ 15. red  d3    (2000 playouts, est. win 87%)
+ 16. blue e2    (200 playouts, est. win 25%)
+ 17. red  e3    (winning move)
    a b c d e
- 1 . . . . .
-  2 . . . B R
-   3 R R R R B
-    4 B . . B .
+ 1 B . . R R
+  2 B R R B B
+   3 B B B R R
+    4 R R R B .
      5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.48s
+winner: red (mcts:2000) after 17 moves, 0.71s
 
 === game 37 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  b2    (200 playouts, est. win 79%)
-  2. blue c3    (2000 playouts, est. win 51%)
-  3. red  c4    (200 playouts, est. win 80%)
-  4. blue e2    (2000 playouts, est. win 51%)
-  5. red  e3    (200 playouts, est. win 82%)
-  6. blue b4    (2000 playouts, est. win 55%)
-  7. red  c2    (200 playouts, est. win 61%)
-  8. blue e1    (2000 playouts, est. win 59%)
-  9. red  c5    (200 playouts, est. win 55%)
- 10. blue d3    (2000 playouts, est. win 79%)
- 11. red  a5    (200 playouts, est. win 35%)
- 12. blue b5    (winning move)
+  1. red  d2    (200 playouts, est. win 80%)
+  2. blue a2    (2000 playouts, est. win 44%)
+  3. red  a4    (200 playouts, est. win 82%)
+  4. blue b4    (2000 playouts, est. win 44%)
+  5. red  c4    (200 playouts, est. win 91%)
+  6. blue b3    (2000 playouts, est. win 58%)
+  7. red  c1    (200 playouts, est. win 62%)
+  8. blue b5    (2000 playouts, est. win 74%)
+  9. red  b1    (200 playouts, est. win 48%)
+ 10. blue a1    (2000 playouts, est. win 83%)
+ 11. red  a3    (200 playouts, est. win 33%)
+ 12. blue b2    (winning move)
    a b c d e
- 1 . . . . B
-  2 . R R . B
-   3 . . B B R
-    4 . B R . .
-     5 R B R . .
+ 1 B R R . .
+  2 B B . R .
+   3 R B . . .
+    4 R B R . .
+     5 . B . . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 12 moves, 0.60s
+winner: blue (mcts:2000) after 12 moves, 0.46s
 
 === game 38 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  d2    (2000 playouts, est. win 68%)
-  2. blue a2    (200 playouts, est. win 55%)
-  3. red  b3    (2000 playouts, est. win 74%)
-  4. blue a5    (200 playouts, est. win 50%)
-  5. red  a3    (2000 playouts, est. win 75%)
-  6. blue c3    (200 playouts, est. win 44%)
-  7. red  c2    (2000 playouts, est. win 89%)
-  8. blue e1    (200 playouts, est. win 22%)
-  9. red  e2    (winning move)
+  1. red  c3    (2000 playouts, est. win 66%)
+  2. blue d2    (200 playouts, est. win 62%)
+  3. red  d3    (2000 playouts, est. win 68%)
+  4. blue c2    (200 playouts, est. win 64%)
+  5. red  b3    (2000 playouts, est. win 82%)
+  6. blue a1    (200 playouts, est. win 42%)
+  7. red  e2    (2000 playouts, est. win 92%)
+  8. blue a3    (200 playouts, est. win 19%)
+  9. red  a4    (winning move)
    a b c d e
- 1 . . . . B
-  2 B . R R R
-   3 R R B . .
-    4 . . . . .
-     5 B . . . .
+ 1 B . . . .
+  2 . . B B R
+   3 B R R R .
+    4 R . . . .
+     5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.48s
+winner: red (mcts:2000) after 9 moves, 0.40s
 
 === game 39 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  d3    (200 playouts, est. win 81%)
-  2. blue c3    (2000 playouts, est. win 52%)
-  3. red  e3    (200 playouts, est. win 75%)
-  4. blue c4    (2000 playouts, est. win 64%)
-  5. red  c2    (200 playouts, est. win 53%)
-  6. blue d2    (2000 playouts, est. win 74%)
-  7. red  d1    (200 playouts, est. win 47%)
-  8. blue e1    (2000 playouts, est. win 89%)
-  9. red  c5    (200 playouts, est. win 19%)
- 10. blue b5    (winning move)
+  1. red  c3    (200 playouts, est. win 73%)
+  2. blue b4    (2000 playouts, est. win 48%)
+  3. red  a5    (200 playouts, est. win 89%)
+  4. blue b5    (2000 playouts, est. win 55%)
+  5. red  c5    (200 playouts, est. win 72%)
+  6. blue b3    (2000 playouts, est. win 75%)
+  7. red  c2    (200 playouts, est. win 44%)
+  8. blue b2    (2000 playouts, est. win 83%)
+  9. red  b1    (200 playouts, est. win 25%)
+ 10. blue c1    (winning move)
    a b c d e
- 1 . . . R B
-  2 . . R B .
-   3 . . B R R
-    4 . . B . .
-     5 . B R . .
+ 1 . R B . .
+  2 . B R . .
+   3 . B R . .
+    4 . B . . .
+     5 R B R . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000) after 10 moves, 0.51s
+winner: blue (mcts:2000) after 10 moves, 0.48s
 
 === game 40 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  c3    (2000 playouts, est. win 65%)
-  2. blue e1    (200 playouts, est. win 60%)
-  3. red  d3    (2000 playouts, est. win 75%)
-  4. blue a3    (200 playouts, est. win 53%)
-  5. red  a4    (2000 playouts, est. win 74%)
-  6. blue a5    (200 playouts, est. win 33%)
-  7. red  b3    (2000 playouts, est. win 88%)
-  8. blue e3    (200 playouts, est. win 24%)
-  9. red  e2    (winning move)
+  1. red  e4    (2000 playouts, est. win 64%)
+  2. blue d3    (200 playouts, est. win 71%)
+  3. red  c4    (2000 playouts, est. win 61%)
+  4. blue d4    (200 playouts, est. win 71%)
+  5. red  c5    (2000 playouts, est. win 51%)
+  6. blue d5    (200 playouts, est. win 75%)
+  7. red  d2    (2000 playouts, est. win 44%)
+  8. blue c1    (200 playouts, est. win 72%)
+  9. red  c3    (2000 playouts, est. win 58%)
+ 10. blue a4    (200 playouts, est. win 61%)
+ 11. red  e1    (2000 playouts, est. win 69%)
+ 12. blue c2    (200 playouts, est. win 48%)
+ 13. red  a5    (2000 playouts, est. win 87%)
+ 14. blue b5    (200 playouts, est. win 23%)
+ 15. red  b4    (winning move)
    a b c d e
- 1 . . . . B
-  2 . . . . R
-   3 B R R R B
-    4 R . . . .
-     5 B . . . .
+ 1 . . B . R
+  2 . . B R .
+   3 . . R B .
+    4 B R R B R
+     5 R B R B .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.52s
+winner: red (mcts:2000) after 15 moves, 0.66s
 
 === game 41 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  a3    (200 playouts, est. win 79%)
-  2. blue d2    (2000 playouts, est. win 49%)
-  3. red  e5    (200 playouts, est. win 75%)
-  4. blue d3    (2000 playouts, est. win 64%)
-  5. red  c1    (200 playouts, est. win 59%)
-  6. blue d1    (2000 playouts, est. win 74%)
-  7. red  c4    (200 playouts, est. win 45%)
-  8. blue d4    (2000 playouts, est. win 87%)
-  9. red  d5    (200 playouts, est. win 30%)
- 10. blue c5    (winning move)
+  1. red  d1    (200 playouts, est. win 77%)
+  2. blue d4    (2000 playouts, est. win 48%)
+  3. red  e1    (200 playouts, est. win 73%)
+  4. blue c1    (2000 playouts, est. win 35%)
+  5. red  c2    (200 playouts, est. win 89%)
+  6. blue a3    (2000 playouts, est. win 30%)
+  7. red  b3    (200 playouts, est. win 88%)
+  8. blue a4    (forced block)
+  9. red  a2    (200 playouts, est. win 83%)
+ 10. blue b2    (forced block)
+ 11. red  a5    (forced block)
+ 12. blue b4    (forced block)
+ 13. red  b5    (forced block)
+ 14. blue c4    (2000 playouts, est. win 92%)
+ 15. red  c5    (200 playouts, est. win 29%)
+ 16. blue d5    (winning move)
    a b c d e
- 1 . . R B .
-  2 . . . B .
-   3 R . . B .
-    4 . . R B .
-     5 . . B R R
+ 1 . . B R R
+  2 R B R . .
+   3 B R . . .
+    4 B B B B .
+     5 R R R B .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.50s
+winner: blue (mcts:2000:c=0.4) after 16 moves, 0.39s
 
 === game 42 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  d3    (2000 playouts, est. win 62%)
-  2. blue a4    (200 playouts, est. win 65%)
-  3. red  a5    (2000 playouts, est. win 67%)
-  4. blue b5    (200 playouts, est. win 47%)
-  5. red  b4    (2000 playouts, est. win 78%)
-  6. blue e1    (200 playouts, est. win 41%)
-  7. red  c4    (2000 playouts, est. win 88%)
-  8. blue e3    (200 playouts, est. win 24%)
-  9. red  e2    (winning move)
+  1. red  c2    (2000 playouts, est. win 64%)
+  2. blue e3    (200 playouts, est. win 60%)
+  3. red  e1    (2000 playouts, est. win 71%)
+  4. blue d2    (200 playouts, est. win 56%)
+  5. red  d1    (2000 playouts, est. win 83%)
+  6. blue b4    (200 playouts, est. win 29%)
+  7. red  b3    (2000 playouts, est. win 88%)
+  8. blue a3    (200 playouts, est. win 15%)
+  9. red  a4    (winning move)
    a b c d e
- 1 . . . . B
-  2 . . . . R
-   3 . . . R B
-    4 B R R . .
-     5 R B . . .
+ 1 . . . R R
+  2 . . R B .
+   3 B R . . B
+    4 R B . . .
+     5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.51s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.43s
 
 === game 43 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  b4    (200 playouts, est. win 81%)
-  2. blue c4    (2000 playouts, est. win 46%)
-  3. red  c3    (200 playouts, est. win 71%)
-  4. blue b5    (2000 playouts, est. win 36%)
-  5. red  b1    (200 playouts, est. win 96%)
-  6. blue d3    (2000 playouts, est. win 42%)
-  7. red  d2    (200 playouts, est. win 71%)
-  8. blue a5    (2000 playouts, est. win 29%)
-  9. red  e2    (200 playouts, est. win 88%)
- 10. blue a4    (forced block)
- 11. red  b3    (200 playouts, est. win 83%)
- 12. blue a3    (forced block)
- 13. red  a2    (200 playouts, est. win 70%)
- 14. blue b2    (forced block)
- 15. red  c1    (forced block)
- 16. blue d1    (2000 playouts, est. win 2%)
- 17. red  c2    (winning move)
+  1. red  d1    (200 playouts, est. win 89%)
+  2. blue e1    (2000 playouts, est. win 50%)
+  3. red  d3    (200 playouts, est. win 80%)
+  4. blue e3    (2000 playouts, est. win 49%)
+  5. red  e2    (200 playouts, est. win 73%)
+  6. blue b4    (2000 playouts, est. win 41%)
+  7. red  b3    (200 playouts, est. win 81%)
+  8. blue c3    (2000 playouts, est. win 41%)
+  9. red  d2    (200 playouts, est. win 77%)
+ 10. blue c2    (2000 playouts, est. win 34%)
+ 11. red  c1    (200 playouts, est. win 65%)
+ 12. blue b2    (2000 playouts, est. win 24%)
+ 13. red  b1    (200 playouts, est. win 77%)
+ 14. blue a2    (2000 playouts, est. win 3%)
+ 15. red  a1    (winning move)
    a b c d e
- 1 . R R B .
-  2 R B R R R
-   3 B R R B .
-    4 B R B . .
-     5 B B . . .
+ 1 R R R R B
+  2 B B B R R
+   3 . R B R B
+    4 . B . . .
+     5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:200) after 17 moves, 0.61s
+winner: red (mcts:200) after 15 moves, 0.68s
 
 === game 44 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  d2    (2000 playouts, est. win 64%)
-  2. blue e1    (200 playouts, est. win 59%)
-  3. red  e2    (2000 playouts, est. win 67%)
-  4. blue c3    (200 playouts, est. win 47%)
-  5. red  c2    (2000 playouts, est. win 79%)
-  6. blue b2    (200 playouts, est. win 33%)
-  7. red  b3    (2000 playouts, est. win 90%)
-  8. blue a3    (200 playouts, est. win 26%)
-  9. red  a4    (winning move)
+  1. red  b4    (2000 playouts, est. win 65%)
+  2. blue d3    (200 playouts, est. win 57%)
+  3. red  d2    (2000 playouts, est. win 62%)
+  4. blue e2    (200 playouts, est. win 59%)
+  5. red  e1    (2000 playouts, est. win 77%)
+  6. blue c5    (200 playouts, est. win 35%)
+  7. red  c3    (2000 playouts, est. win 90%)
+  8. blue a4    (200 playouts, est. win 18%)
+  9. red  a5    (winning move)
    a b c d e
- 1 . . . . B
-  2 . B R R R
-   3 B R B . .
-    4 R . . . .
-     5 . . . . .
+ 1 . . . . R
+  2 . . . R B
+   3 . . R B .
+    4 B R . . .
+     5 R . B . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.50s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.40s
 
 === game 45 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  a5    (200 playouts, est. win 75%)
-  2. blue b4    (2000 playouts, est. win 46%)
-  3. red  b5    (200 playouts, est. win 78%)
-  4. blue c4    (2000 playouts, est. win 39%)
-  5. red  e1    (200 playouts, est. win 75%)
-  6. blue c5    (2000 playouts, est. win 48%)
-  7. red  a2    (200 playouts, est. win 68%)
-  8. blue c2    (2000 playouts, est. win 67%)
-  9. red  c3    (200 playouts, est. win 67%)
- 10. blue b3    (2000 playouts, est. win 88%)
- 11. red  c1    (200 playouts, est. win 33%)
- 12. blue d1    (winning move)
+  1. red  d2    (200 playouts, est. win 75%)
+  2. blue e2    (2000 playouts, est. win 44%)
+  3. red  b5    (200 playouts, est. win 80%)
+  4. blue e1    (2000 playouts, est. win 55%)
+  5. red  d3    (200 playouts, est. win 65%)
+  6. blue e3    (2000 playouts, est. win 62%)
+  7. red  e5    (200 playouts, est. win 50%)
+  8. blue d4    (2000 playouts, est. win 86%)
+  9. red  d5    (200 playouts, est. win 30%)
+ 10. blue c5    (winning move)
    a b c d e
- 1 . . R B R
-  2 R . B . .
-   3 . B R . .
-    4 . B B . .
-     5 R R B . .
+ 1 . . . . B
+  2 . . . R B
+   3 . . . R B
+    4 . . . B .
+     5 . R B R R
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 12 moves, 0.67s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.45s
 
 === game 46 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  d2    (2000 playouts, est. win 61%)
-  2. blue c2    (200 playouts, est. win 67%)
-  3. red  c3    (2000 playouts, est. win 66%)
-  4. blue e2    (200 playouts, est. win 38%)
-  5. red  e1    (2000 playouts, est. win 72%)
-  6. blue b3    (200 playouts, est. win 52%)
-  7. red  b4    (2000 playouts, est. win 86%)
-  8. blue a5    (200 playouts, est. win 39%)
-  9. red  a4    (winning move)
+  1. red  a5    (2000 playouts, est. win 61%)
+  2. blue d5    (200 playouts, est. win 67%)
+  3. red  c3    (2000 playouts, est. win 68%)
+  4. blue d3    (200 playouts, est. win 59%)
+  5. red  d2    (2000 playouts, est. win 74%)
+  6. blue e1    (200 playouts, est. win 53%)
+  7. red  e2    (2000 playouts, est. win 89%)
+  8. blue b4    (forced block)
+  9. red  b3    (2000 playouts, est. win 93%)
+ 10. blue a3    (200 playouts, est. win 7%)
+ 11. red  a4    (winning move)
    a b c d e
- 1 . . . . R
-  2 . . B R B
-   3 . B R . .
-    4 R R . . .
-     5 B . . . .
+ 1 . . . . B
+  2 . . . R R
+   3 B R R B .
+    4 R B . . .
+     5 R . . B .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.50s
+winner: red (mcts:2000:c=0.4) after 11 moves, 0.50s
 
 === game 47 ===
 5x5 Hex: mcts:200 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  e1    (200 playouts, est. win 80%)
-  2. blue c3    (2000 playouts, est. win 46%)
-  3. red  a1    (200 playouts, est. win 81%)
-  4. blue d1    (2000 playouts, est. win 55%)
-  5. red  d4    (200 playouts, est. win 68%)
-  6. blue c4    (2000 playouts, est. win 72%)
-  7. red  d2    (200 playouts, est. win 53%)
-  8. blue c2    (2000 playouts, est. win 88%)
-  9. red  c5    (200 playouts, est. win 21%)
- 10. blue b5    (winning move)
+  1. red  d2    (200 playouts, est. win 75%)
+  2. blue a4    (2000 playouts, est. win 43%)
+  3. red  c2    (200 playouts, est. win 75%)
+  4. blue b2    (2000 playouts, est. win 41%)
+  5. red  a3    (200 playouts, est. win 72%)
+  6. blue b3    (2000 playouts, est. win 52%)
+  7. red  c4    (200 playouts, est. win 55%)
+  8. blue a5    (2000 playouts, est. win 88%)
+  9. red  c1    (200 playouts, est. win 31%)
+ 10. blue b1    (winning move)
    a b c d e
- 1 R . . B R
-  2 . . B R .
-   3 . . B . .
-    4 . . B R .
-     5 . B R . .
+ 1 . B R . .
+  2 . B R R .
+   3 R B . . .
+    4 B . R . .
+     5 B . . . .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.53s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.41s
 
 === game 48 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  b4    (2000 playouts, est. win 65%)
-  2. blue d4    (200 playouts, est. win 60%)
-  3. red  d2    (2000 playouts, est. win 66%)
-  4. blue c2    (200 playouts, est. win 60%)
-  5. red  c3    (2000 playouts, est. win 77%)
-  6. blue e1    (200 playouts, est. win 47%)
-  7. red  e2    (2000 playouts, est. win 89%)
-  8. blue a5    (200 playouts, est. win 22%)
-  9. red  a4    (winning move)
-   a b c d e
- 1 . . . . B
-  2 . . B R R
-   3 . . R . .
-    4 R R . B .
-     5 B . . . .
-         (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.51s
-
-=== game 49 ===
-5x5 Hex: mcts:200 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  e1    (200 playouts, est. win 80%)
-  2. blue c2    (2000 playouts, est. win 47%)
-  3. red  e3    (200 playouts, est. win 81%)
-  4. blue b4    (2000 playouts, est. win 55%)
-  5. red  d1    (200 playouts, est. win 65%)
-  6. blue c1    (2000 playouts, est. win 68%)
-  7. red  c3    (200 playouts, est. win 44%)
-  8. blue b3    (2000 playouts, est. win 88%)
-  9. red  b5    (200 playouts, est. win 27%)
- 10. blue a5    (winning move)
+  1. red  e1    (2000 playouts, est. win 64%)
+  2. blue c3    (200 playouts, est. win 73%)
+  3. red  b3    (2000 playouts, est. win 61%)
+  4. blue c2    (200 playouts, est. win 67%)
+  5. red  d1    (2000 playouts, est. win 48%)
+  6. blue c1    (200 playouts, est. win 81%)
+  7. red  b5    (2000 playouts, est. win 34%)
+  8. blue a5    (200 playouts, est. win 79%)
+  9. red  b4    (forced block)
+ 10. blue e5    (200 playouts, est. win 68%)
+ 11. red  d4    (2000 playouts, est. win 57%)
+ 12. blue c4    (200 playouts, est. win 71%)
+ 13. red  c5    (forced block)
+ 14. blue e3    (200 playouts, est. win 32%)
+ 15. red  e4    (2000 playouts, est. win 94%)
+ 16. blue a3    (200 playouts, est. win 25%)
+ 17. red  a4    (winning move)
    a b c d e
  1 . . B R R
   2 . . B . .
-   3 . B R . R
-    4 . B . . .
-     5 B R . . .
+   3 B R B . B
+    4 R R B R R
+     5 B R R . B
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 0.46s
+winner: red (mcts:2000:c=0.4) after 17 moves, 0.60s
+
+=== game 49 ===
+5x5 Hex: mcts:200 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
+  1. red  a2    (200 playouts, est. win 76%)
+  2. blue e1    (2000 playouts, est. win 51%)
+  3. red  c3    (200 playouts, est. win 75%)
+  4. blue d3    (2000 playouts, est. win 52%)
+  5. red  a4    (200 playouts, est. win 64%)
+  6. blue e2    (2000 playouts, est. win 72%)
+  7. red  d4    (200 playouts, est. win 56%)
+  8. blue c4    (2000 playouts, est. win 89%)
+  9. red  c5    (200 playouts, est. win 30%)
+ 10. blue b5    (winning move)
+   a b c d e
+ 1 . . . . B
+  2 R . . . B
+   3 . . R B .
+    4 R . B R .
+     5 . B R . .
+         (R: left-right, B: top-bottom)
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.42s
 
 === game 50 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:200 (blue, top-bottom)
-  1. red  b4    (2000 playouts, est. win 65%)
-  2. blue c3    (200 playouts, est. win 62%)
-  3. red  c4    (2000 playouts, est. win 68%)
-  4. blue d4    (200 playouts, est. win 47%)
-  5. red  d3    (2000 playouts, est. win 76%)
-  6. blue e1    (200 playouts, est. win 35%)
-  7. red  e2    (2000 playouts, est. win 90%)
-  8. blue a4    (200 playouts, est. win 20%)
-  9. red  a5    (winning move)
+  1. red  b4    (2000 playouts, est. win 66%)
+  2. blue e1    (200 playouts, est. win 53%)
+  3. red  c4    (2000 playouts, est. win 65%)
+  4. blue d2    (200 playouts, est. win 53%)
+  5. red  d4    (2000 playouts, est. win 78%)
+  6. blue a5    (200 playouts, est. win 39%)
+  7. red  a4    (2000 playouts, est. win 89%)
+  8. blue e4    (200 playouts, est. win 21%)
+  9. red  e3    (winning move)
    a b c d e
  1 . . . . B
-  2 . . . . R
-   3 . . B R .
-    4 B R R B .
-     5 R . . . .
+  2 . . . B .
+   3 . . . . R
+    4 R R R R B
+     5 B . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.52s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.41s
 
 === game 51 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  c4    (2000 playouts, est. win 64%)
-  2. blue b4    (2000 playouts, est. win 48%)
-  3. red  b3    (2000 playouts, est. win 61%)
-  4. blue c3    (2000 playouts, est. win 54%)
-  5. red  c2    (2000 playouts, est. win 56%)
-  6. blue d2    (2000 playouts, est. win 62%)
-  7. red  a5    (2000 playouts, est. win 47%)
-  8. blue b5    (2000 playouts, est. win 87%)
-  9. red  d1    (2000 playouts, est. win 15%)
- 10. blue e1    (winning move)
+  1. red  d5    (2000 playouts, est. win 65%)
+  2. blue b4    (2000 playouts, est. win 51%)
+  3. red  b5    (2000 playouts, est. win 58%)
+  4. blue a5    (2000 playouts, est. win 56%)
+  5. red  b2    (2000 playouts, est. win 45%)
+  6. blue c2    (2000 playouts, est. win 69%)
+  7. red  b3    (2000 playouts, est. win 39%)
+  8. blue c3    (2000 playouts, est. win 89%)
+  9. red  d1    (2000 playouts, est. win 17%)
+ 10. blue c1    (winning move)
    a b c d e
- 1 . . . R B
-  2 . . R B .
+ 1 . . B R .
+  2 . R B . .
    3 . R B . .
-    4 . B R . .
-     5 R B . . .
+    4 . B . . .
+     5 B R . R .
          (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 1.01s
+winner: blue (mcts:2000:c=0.4) after 10 moves, 0.81s
 
 === game 52 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  d4    (2000 playouts, est. win 61%)
-  2. blue c2    (2000 playouts, est. win 52%)
-  3. red  b4    (2000 playouts, est. win 64%)
-  4. blue c4    (2000 playouts, est. win 56%)
-  5. red  c3    (2000 playouts, est. win 68%)
-  6. blue d2    (2000 playouts, est. win 48%)
-  7. red  d3    (2000 playouts, est. win 83%)
-  8. blue a4    (2000 playouts, est. win 28%)
-  9. red  a5    (2000 playouts, est. win 94%)
- 10. blue e4    (2000 playouts, est. win 10%)
- 11. red  e2    (winning move)
-   a b c d e
- 1 . . . . .
-  2 . . B B R
-   3 . . R R .
-    4 B R B R B
-     5 R . . . .
-         (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 11 moves, 1.17s
-
-=== game 53 ===
-5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  e1    (2000 playouts, est. win 62%)
-  2. blue c2    (2000 playouts, est. win 44%)
-  3. red  c3    (2000 playouts, est. win 65%)
-  4. blue b3    (2000 playouts, est. win 44%)
-  5. red  b4    (2000 playouts, est. win 69%)
-  6. blue c4    (2000 playouts, est. win 30%)
-  7. red  a5    (2000 playouts, est. win 81%)
-  8. blue d2    (forced block)
-  9. red  d3    (2000 playouts, est. win 89%)
- 10. blue e3    (2000 playouts, est. win 6%)
- 11. red  e2    (winning move)
-   a b c d e
- 1 . . . . R
-  2 . . B B R
-   3 . B R R B
-    4 . R B . .
-     5 R . . . .
-         (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 11 moves, 1.02s
-
-=== game 54 ===
-5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  a5    (2000 playouts, est. win 64%)
-  2. blue b5    (2000 playouts, est. win 46%)
-  3. red  b4    (2000 playouts, est. win 60%)
-  4. blue c3    (2000 playouts, est. win 43%)
-  5. red  c4    (2000 playouts, est. win 81%)
-  6. blue d4    (2000 playouts, est. win 31%)
-  7. red  d3    (2000 playouts, est. win 89%)
-  8. blue e3    (2000 playouts, est. win 16%)
+  1. red  b4    (2000 playouts, est. win 65%)
+  2. blue a5    (2000 playouts, est. win 46%)
+  3. red  a4    (2000 playouts, est. win 70%)
+  4. blue c2    (2000 playouts, est. win 36%)
+  5. red  c3    (2000 playouts, est. win 78%)
+  6. blue d3    (2000 playouts, est. win 30%)
+  7. red  d2    (2000 playouts, est. win 85%)
+  8. blue e1    (2000 playouts, est. win 18%)
   9. red  e2    (winning move)
    a b c d e
- 1 . . . . .
-  2 . . . . R
-   3 . . B R B
-    4 . R R B .
-     5 R B . . .
-         (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.96s
-
-=== game 55 ===
-5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  c1    (2000 playouts, est. win 63%)
-  2. blue c3    (2000 playouts, est. win 50%)
-  3. red  e2    (2000 playouts, est. win 63%)
-  4. blue d2    (2000 playouts, est. win 61%)
-  5. red  e1    (2000 playouts, est. win 53%)
-  6. blue d1    (2000 playouts, est. win 73%)
-  7. red  c4    (2000 playouts, est. win 37%)
-  8. blue b4    (2000 playouts, est. win 87%)
-  9. red  b5    (2000 playouts, est. win 17%)
- 10. blue a5    (winning move)
-   a b c d e
- 1 . . R B R
-  2 . . . B R
-   3 . . B . .
-    4 . B R . .
-     5 B R . . .
-         (R: left-right, B: top-bottom)
-winner: blue (mcts:2000:c=0.4) after 10 moves, 1.06s
-
-=== game 56 ===
-5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  d3    (2000 playouts, est. win 65%)
-  2. blue c2    (2000 playouts, est. win 52%)
-  3. red  c3    (2000 playouts, est. win 64%)
-  4. blue b3    (2000 playouts, est. win 44%)
-  5. red  b4    (2000 playouts, est. win 75%)
-  6. blue a5    (2000 playouts, est. win 40%)
-  7. red  a4    (2000 playouts, est. win 93%)
-  8. blue e2    (2000 playouts, est. win 12%)
-  9. red  e3    (winning move)
-   a b c d e
- 1 . . . . .
-  2 . . B . B
-   3 . B R R R
+ 1 . . . . B
+  2 . . B R R
+   3 . . R B .
     4 R R . . .
      5 B . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.94s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.74s
+
+=== game 53 ===
+5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
+  1. red  c2    (2000 playouts, est. win 67%)
+  2. blue c3    (2000 playouts, est. win 48%)
+  3. red  d2    (2000 playouts, est. win 70%)
+  4. blue b3    (2000 playouts, est. win 37%)
+  5. red  b2    (2000 playouts, est. win 77%)
+  6. blue a3    (2000 playouts, est. win 24%)
+  7. red  a2    (2000 playouts, est. win 90%)
+  8. blue e1    (2000 playouts, est. win 6%)
+  9. red  e2    (winning move)
+   a b c d e
+ 1 . . . . B
+  2 R R R R R
+   3 B B B . .
+    4 . . . . .
+     5 . . . . .
+         (R: left-right, B: top-bottom)
+winner: red (mcts:2000) after 9 moves, 0.72s
+
+=== game 54 ===
+5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
+  1. red  c3    (2000 playouts, est. win 63%)
+  2. blue e1    (2000 playouts, est. win 47%)
+  3. red  b4    (2000 playouts, est. win 63%)
+  4. blue d3    (2000 playouts, est. win 52%)
+  5. red  d4    (2000 playouts, est. win 53%)
+  6. blue c4    (2000 playouts, est. win 63%)
+  7. red  b5    (2000 playouts, est. win 38%)
+  8. blue c5    (2000 playouts, est. win 75%)
+  9. red  d2    (2000 playouts, est. win 3%)
+ 10. blue e2    (winning move)
+   a b c d e
+ 1 . . . . B
+  2 . . . R B
+   3 . . R B .
+    4 . R B R .
+     5 . R B . .
+         (R: left-right, B: top-bottom)
+winner: blue (mcts:2000) after 10 moves, 0.89s
+
+=== game 55 ===
+5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
+  1. red  d3    (2000 playouts, est. win 64%)
+  2. blue b3    (2000 playouts, est. win 47%)
+  3. red  a5    (2000 playouts, est. win 67%)
+  4. blue b4    (2000 playouts, est. win 42%)
+  5. red  b5    (2000 playouts, est. win 70%)
+  6. blue c5    (2000 playouts, est. win 37%)
+  7. red  c4    (2000 playouts, est. win 92%)
+  8. blue e2    (2000 playouts, est. win 7%)
+  9. red  e3    (winning move)
+   a b c d e
+ 1 . . . . .
+  2 . . . . B
+   3 . B . R R
+    4 . B R . .
+     5 R R B . .
+         (R: left-right, B: top-bottom)
+winner: red (mcts:2000) after 9 moves, 0.66s
+
+=== game 56 ===
+5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
+  1. red  d2    (2000 playouts, est. win 66%)
+  2. blue e2    (2000 playouts, est. win 47%)
+  3. red  e1    (2000 playouts, est. win 70%)
+  4. blue b3    (2000 playouts, est. win 42%)
+  5. red  b4    (2000 playouts, est. win 72%)
+  6. blue c4    (2000 playouts, est. win 32%)
+  7. red  c3    (2000 playouts, est. win 88%)
+  8. blue a5    (2000 playouts, est. win 18%)
+  9. red  a4    (winning move)
+   a b c d e
+ 1 . . . . R
+  2 . . . R B
+   3 . B R . .
+    4 R R B . .
+     5 B . . . .
+         (R: left-right, B: top-bottom)
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.69s
 
 === game 57 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  c3    (2000 playouts, est. win 68%)
-  2. blue d2    (2000 playouts, est. win 44%)
-  3. red  d3    (2000 playouts, est. win 71%)
-  4. blue e2    (2000 playouts, est. win 36%)
-  5. red  e3    (2000 playouts, est. win 83%)
-  6. blue b3    (2000 playouts, est. win 25%)
-  7. red  b4    (2000 playouts, est. win 84%)
-  8. blue a4    (2000 playouts, est. win 5%)
-  9. red  a5    (winning move)
+  1. red  a5    (2000 playouts, est. win 66%)
+  2. blue d3    (2000 playouts, est. win 46%)
+  3. red  e1    (2000 playouts, est. win 65%)
+  4. blue c2    (2000 playouts, est. win 44%)
+  5. red  d4    (2000 playouts, est. win 65%)
+  6. blue c4    (2000 playouts, est. win 49%)
+  7. red  b5    (2000 playouts, est. win 62%)
+  8. blue c5    (2000 playouts, est. win 69%)
+  9. red  c1    (2000 playouts, est. win 40%)
+ 10. blue d1    (2000 playouts, est. win 89%)
+ 11. red  d2    (2000 playouts, est. win 15%)
+ 12. blue c3    (winning move)
    a b c d e
- 1 . . . . .
-  2 . . . B B
-   3 . B R R R
-    4 B R . . .
-     5 R . . . .
+ 1 . . R B R
+  2 . . B R .
+   3 . . B B .
+    4 . . B R .
+     5 R R B . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 9 moves, 0.91s
+winner: blue (mcts:2000:c=0.4) after 12 moves, 0.91s
 
 === game 58 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  a4    (2000 playouts, est. win 63%)
-  2. blue b4    (2000 playouts, est. win 49%)
-  3. red  b3    (2000 playouts, est. win 59%)
-  4. blue c3    (2000 playouts, est. win 53%)
-  5. red  c2    (2000 playouts, est. win 53%)
-  6. blue d2    (2000 playouts, est. win 64%)
-  7. red  b5    (2000 playouts, est. win 37%)
-  8. blue e1    (2000 playouts, est. win 72%)
-  9. red  a5    (forced block)
- 10. blue c5    (2000 playouts, est. win 66%)
- 11. red  c4    (forced block)
- 12. blue d4    (2000 playouts, est. win 49%)
- 13. red  d3    (forced block)
- 14. blue e2    (2000 playouts, est. win 10%)
- 15. red  e3    (winning move)
+  1. red  b3    (2000 playouts, est. win 64%)
+  2. blue e1    (2000 playouts, est. win 49%)
+  3. red  e3    (2000 playouts, est. win 61%)
+  4. blue d3    (2000 playouts, est. win 59%)
+  5. red  d2    (2000 playouts, est. win 55%)
+  6. blue e2    (2000 playouts, est. win 67%)
+  7. red  d5    (2000 playouts, est. win 34%)
+  8. blue c4    (2000 playouts, est. win 84%)
+  9. red  b5    (2000 playouts, est. win 4%)
+ 10. blue c5    (winning move)
    a b c d e
  1 . . . . B
-  2 . . R B B
-   3 . R B R R
-    4 R B R B .
-     5 R R B . .
+  2 . . . R B
+   3 . R . B R
+    4 . . B . .
+     5 . R B R .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 15 moves, 1.18s
+winner: blue (mcts:2000) after 10 moves, 0.80s
 
 === game 59 ===
 5x5 Hex: mcts:2000 (red, left-right) vs mcts:2000:c=0.4 (blue, top-bottom)
-  1. red  b5    (2000 playouts, est. win 64%)
-  2. blue e2    (2000 playouts, est. win 46%)
-  3. red  e1    (2000 playouts, est. win 65%)
-  4. blue e3    (2000 playouts, est. win 36%)
-  5. red  d2    (2000 playouts, est. win 81%)
-  6. blue a5    (2000 playouts, est. win 33%)
-  7. red  b3    (2000 playouts, est. win 77%)
-  8. blue a4    (2000 playouts, est. win 29%)
-  9. red  a3    (2000 playouts, est. win 84%)
- 10. blue c2    (2000 playouts, est. win 5%)
- 11. red  c3    (winning move)
+  1. red  c3    (2000 playouts, est. win 66%)
+  2. blue d4    (2000 playouts, est. win 41%)
+  3. red  d3    (2000 playouts, est. win 71%)
+  4. blue e3    (2000 playouts, est. win 37%)
+  5. red  e2    (2000 playouts, est. win 78%)
+  6. blue a5    (2000 playouts, est. win 25%)
+  7. red  b3    (2000 playouts, est. win 88%)
+  8. blue a3    (2000 playouts, est. win 6%)
+  9. red  a4    (winning move)
    a b c d e
- 1 . . . . R
-  2 . . B R B
-   3 R R R . B
-    4 B . . . .
-     5 B R . . .
+ 1 . . . . .
+  2 . . . . R
+   3 B R R R B
+    4 R . . B .
+     5 B . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000) after 11 moves, 1.17s
+winner: red (mcts:2000) after 9 moves, 0.67s
 
 === game 60 ===
 5x5 Hex: mcts:2000:c=0.4 (red, left-right) vs mcts:2000 (blue, top-bottom)
-  1. red  c3    (2000 playouts, est. win 63%)
-  2. blue d2    (2000 playouts, est. win 45%)
-  3. red  d3    (2000 playouts, est. win 70%)
-  4. blue c2    (2000 playouts, est. win 37%)
-  5. red  b3    (2000 playouts, est. win 79%)
-  6. blue a4    (2000 playouts, est. win 28%)
-  7. red  a3    (2000 playouts, est. win 89%)
-  8. blue e3    (2000 playouts, est. win 16%)
-  9. red  e2    (winning move)
+  1. red  e1    (2000 playouts, est. win 63%)
+  2. blue d2    (2000 playouts, est. win 47%)
+  3. red  d1    (2000 playouts, est. win 67%)
+  4. blue b3    (2000 playouts, est. win 39%)
+  5. red  c1    (2000 playouts, est. win 71%)
+  6. blue b1    (2000 playouts, est. win 34%)
+  7. red  b2    (2000 playouts, est. win 88%)
+  8. blue a2    (2000 playouts, est. win 18%)
+  9. red  a3    (winning move)
    a b c d e
- 1 . . . . .
-  2 . . B B R
-   3 R R R R B
-    4 B . . . .
+ 1 . B R R R
+  2 B R . B .
+   3 R B . . .
+    4 . . . . .
      5 . . . . .
          (R: left-right, B: top-bottom)
-winner: red (mcts:2000:c=0.4) after 9 moves, 0.96s
+winner: red (mcts:2000:c=0.4) after 9 moves, 0.71s
 
