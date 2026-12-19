@@ -81,6 +81,10 @@ class MCTS(object):
     def __init__(self, iterations=1000, c=1.0, seed=None, time_limit=None):
         if iterations < 1:
             raise ValueError("iterations must be >= 1")
+        if not c >= 0:   # also rejects NaN
+            raise ValueError("exploration constant c must be >= 0, got %r" % (c,))
+        if time_limit is not None and not time_limit > 0:
+            raise ValueError("time_limit must be positive, got %r" % (time_limit,))
         self.iterations = iterations
         self.c = c
         self.rng = random.Random(seed)
@@ -121,7 +125,7 @@ class MCTS(object):
             # 1. selection
             while not node.untried and node.children:
                 log_n = math.log(node.visits)
-                best, best_score = None, -1.0
+                best, best_score = None, -math.inf
                 for child in node.children:
                     score = (child.wins / child.visits
                              + c * math.sqrt(log_n / child.visits))

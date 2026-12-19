@@ -42,6 +42,19 @@ class MCTSTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MCTS(iterations=10).search(b)
 
+    def test_rejects_bad_parameters(self):
+        for kwargs in ({"c": -1.0}, {"c": float("nan")}, {"time_limit": 0},
+                       {"iterations": 0}):
+            with self.assertRaises(ValueError, msg=str(kwargs)):
+                MCTS(**kwargs)
+
+    def test_zero_exploration_still_searches(self):
+        # c=0 is pure exploitation; selection must still pick a child.
+        b = HexBoard(4)
+        r = MCTS(iterations=300, c=0.0, seed=3).search(b)
+        self.assertIn(r.move, range(16))
+        self.assertEqual(r.iterations, 300)
+
     def test_seeded_games_are_reproducible(self):
         g1 = play_game(MCTSPlayer(300, seed=4), RandomPlayer(5), 5)
         g2 = play_game(MCTSPlayer(300, seed=4), RandomPlayer(5), 5)
