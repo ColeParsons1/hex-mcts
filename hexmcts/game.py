@@ -1,5 +1,6 @@
 """Players, single games, transcripts and round-robin tournaments."""
 
+import math
 import random
 import time
 
@@ -199,4 +200,51 @@ def format_table(names, standings, pair_results):
         st = standings[a]
         row += "  %3d/%-3d %5.1f%%" % (st.wins, st.games, 100 * st.win_rate)
         lines.append(row)
+    return "\n".join(lines)
+
+
+def elo_from_score(score):
+    """Elo difference implied by an expected score; +/-inf at 0 and 1."""
+    if score <= 0.0:
+        return -math.inf
+    if score >= 1.0:
+        return math.inf
+    return -400.0 * math.log10(1.0 / score - 1.0)
+
+
+def elo_interval(wins, games, z=1.96):
+    """(elo, low, high): Elo difference for ``wins`` out of ``games`` with a
+    95% Wilson score interval mapped to Elo.  Hex has no draws, so each
+    game is a Bernoulli trial."""
+    if games <= 0:
+        raise ValueError("need at least one game")
+    p = wins / float(games)
+    denom = 1.0 + z * z / games
+    centre = (p + z * z / (2 * games)) / denom
+    half = z * math.sqrt(p * (1 - p) / games + z * z / (4.0 * games * games)) / denom
+    return (elo_from_score(p), elo_from_score(max(0.0, centre - half)),
+            elo_from_score(min(1.0, centre + half)))
+
+
+def _fmt_elo(x):
+    if math.isinf(x):
+        return "+inf" if x > 0 else "-inf"
+    return "%+.0f" % (round(x) + 0.0)   # + 0.0 turns -0 into +0
+
+
+def format_elo(names, pair_results):
+    """One line per pair: score and Elo difference with its 95% interval,
+    from the first-named agent's point of view."""
+    lines = []
+    width = max(len(n) for n in names)
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            a, b = names[i], names[j]
+            w, l = pair_results.get((a, b), 0), pair_results.get((b, a), 0)
+            if w + l == 0:
+                continue
+            elo, low, high = elo_interval(w, w + l)
+            lines.append("%s vs %s  %2d-%-2d  Elo %5s  (95%% CI %s .. %s)" % (
+                a.ljust(width), b.ljust(width), w, l, _fmt_elo(elo),
+                _fmt_elo(low), _fmt_elo(high)))
     return "\n".join(lines)

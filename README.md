@@ -87,8 +87,9 @@ This project has three layers:
   are several
 * Per-move statistics: visits and estimated win rate for every root move
 * Agent spec strings: `random`, `mcts:2000`, `mcts:2000:c=0.4`
-* Seeded round-robin tournaments: cross table, win rates, first-player
-  advantage and a full text transcript of every game
+* Seeded round-robin tournaments: cross table, win rates, head-to-head
+  Elo differences with 95% Wilson intervals, first-player advantage and a
+  full text transcript of every game
 * `selfplay` prints one annotated game; `play` lets you play against the
   engine in the terminal
 * 28 unit tests, including the strength check: MCTS with 2000 playouts wins
@@ -111,8 +112,6 @@ board — each one must land as a steeper win-rate-vs-budget curve on
 * **Playout speed**: profile the flood fill and union-find paths; bar is
       more playouts/s at identical results
 * **Tree reuse between moves** and root parallelism via `multiprocessing`
-* **Elo estimation from tournament results**, with confidence intervals,
-      so budget changes are scored in one number
 * Swap (pie) rule to neutralise the first-move advantage (needed for fair
       11x11 evaluation, since red currently wins the majority)
 
@@ -162,6 +161,14 @@ random                           -                0                0            
 mcts:200                        10                -                0                1   11/30   36.7%
 mcts:2000                       10               10                -                5   25/30   83.3%
 mcts:2000:c=0.4                 10                9                5                -   24/30   80.0%
+
+Head-to-head Elo difference (first agent minus second):
+random          vs mcts:200          0-10  Elo  -inf  (95% CI -inf .. -166)
+random          vs mcts:2000         0-10  Elo  -inf  (95% CI -inf .. -166)
+random          vs mcts:2000:c=0.4   0-10  Elo  -inf  (95% CI -inf .. -166)
+mcts:200        vs mcts:2000         0-10  Elo  -inf  (95% CI -inf .. -166)
+mcts:200        vs mcts:2000:c=0.4   1-9   Elo  -382  (95% CI -696 .. -67)
+mcts:2000       vs mcts:2000:c=0.4   5-5   Elo    +0  (95% CI -204 .. +204)
 
 first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)

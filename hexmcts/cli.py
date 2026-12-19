@@ -12,7 +12,7 @@ import argparse
 import sys
 
 from .board import HexBoard, IllegalMove, RED, BLUE, COLOR_NAMES, cell_name, parse_cell
-from .game import parse_agent, play_game, round_robin, format_table
+from .game import parse_agent, play_game, round_robin, format_table, format_elo
 from .mcts import MCTS
 
 
@@ -63,6 +63,8 @@ def cmd_tournament(args, out):
                                             args.seed, on_game)
     out.write("\nWins (row agent vs column agent):\n")
     out.write(format_table(names, standings, pairs) + "\n")
+    out.write("\nHead-to-head Elo difference (first agent minus second):\n")
+    out.write(format_elo(names, pairs) + "\n")
     red_wins = sum(1 for r in records if r.winner == RED)
     out.write("\nfirst-player (red) wins: %d/%d (%.1f%%)\n"
               % (red_wins, len(records), 100.0 * red_wins / max(1, len(records))))

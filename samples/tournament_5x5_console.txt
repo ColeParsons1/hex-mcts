@@ -69,5 +69,13 @@ mcts:200                        10                -                0            
 mcts:2000                       10               10                -                5   25/30   83.3%
 mcts:2000:c=0.4                 10                9                5                -   24/30   80.0%
 
+Head-to-head Elo difference (first agent minus second):
+random          vs mcts:200          0-10  Elo  -inf  (95% CI -inf .. -166)
+random          vs mcts:2000         0-10  Elo  -inf  (95% CI -inf .. -166)
+random          vs mcts:2000:c=0.4   0-10  Elo  -inf  (95% CI -inf .. -166)
+mcts:200        vs mcts:2000         0-10  Elo  -inf  (95% CI -inf .. -166)
+mcts:200        vs mcts:2000:c=0.4   1-9   Elo  -382  (95% CI -696 .. -67)
+mcts:2000       vs mcts:2000:c=0.4   5-5   Elo    +0  (95% CI -204 .. +204)
+
 first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)
