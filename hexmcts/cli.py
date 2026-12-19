@@ -104,7 +104,8 @@ def cmd_play(args, out, inp=input):
     engine = MCTS(iterations=args.playouts if args.time is None else 10 ** 9,
                   c=args.c, seed=args.seed, time_limit=args.time, rave=args.rave)
     board = HexBoard(args.size, swap=args.swap)
-    out.write("You are %s (%s). Enter cells like c3; 'quit' to stop.\n"
+    out.write("You are %s (%s). Enter cells like c3; 'undo' takes back your\n"
+              "last move, 'hint' asks the engine, 'quit' stops.\n"
               % (COLOR_NAMES[human],
                  "connect left-right" if human == RED else "connect top-bottom"))
     if args.swap:
@@ -120,6 +121,22 @@ def cmd_play(args, out, inp=input):
             text = text.strip()
             if text in ("quit", "exit", "q"):
                 return 0
+            if text == "undo":
+                # Take back the engine's reply and your move before it.
+                if len(board.moves) < 2:
+                    out.write("nothing to undo\n")
+                else:
+                    board = HexBoard.from_moves(board.n, board.moves[:-2],
+                                                swap=board.swap)
+                continue
+            if text == "hint":
+                hint = MCTS(iterations=args.playouts if args.time is None else 10 ** 9,
+                            c=args.c, seed=args.seed, time_limit=args.time,
+                            rave=args.rave).search(board)
+                out.write("hint: %s (%s)\n" % (
+                    cell_name(board.n, hint.move),
+                    hint.reason or "est. win %.0f%%" % (100 * hint.win_rate)))
+                continue
             try:
                 board.play(parse_cell(board.n, text))
             except IllegalMove as exc:

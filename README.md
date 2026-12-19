@@ -329,7 +329,8 @@ engine plays c4 (3401 playouts, est. win 54%)
 
 ```
 $ python3 -m hexmcts play --size 5 --playouts 2000 --seed 4
-You are red (connect left-right). Enter cells like c3; 'quit' to stop.
+You are red (connect left-right). Enter cells like c3; 'undo' takes back your
+last move, 'hint' asks the engine, 'quit' stops.
    a b c d e
  1 . . . . .
   2 . . . . .
@@ -346,6 +347,8 @@ engine plays d3 (2000 playouts, est. win 54%)
     4 . . . . .
      5 . . . . .
          (R: left-right, B: top-bottom)
+red> hint
+hint: d2 (est. win 59%)
 red> quit
 ```
 

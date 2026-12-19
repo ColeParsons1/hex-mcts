@@ -49,6 +49,20 @@ class CliTests(unittest.TestCase):
         self.assertIn("illegal move", text)
         self.assertIn("engine plays", text)
 
+    def test_play_undo_and_hint(self):
+        args = build_parser().parse_args(["play", "--size", "4", "--playouts", "100",
+                                          "--seed", "1"])
+        inputs = iter(["undo", "b2", "hint", "undo", "c3", "quit"])
+        out = io.StringIO()
+        cmd_play(args, out, inp=lambda prompt: next(inputs))
+        text = out.getvalue()
+        self.assertIn("nothing to undo", text)
+        self.assertEqual(text.count("engine plays"), 2)
+        self.assertRegex(text, r"hint: [a-d][1-4] \(")
+        # After undo the board is empty again before c3 is played.
+        boards = text.split("engine plays")[1]
+        self.assertIn(" 2 . . . .", boards)
+
     def test_analyze_lists_moves(self):
         out = io.StringIO()
         main(["analyze", "--size", "5", "--moves", "c3, b4", "--playouts", "500",
