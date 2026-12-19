@@ -15,7 +15,7 @@ import sys
 from .board import (HexBoard, IllegalMove, RED, BLUE, SWAP, COLOR_NAMES, cell_name,
                     parse_cell)
 from .game import (parse_agent, play_game, round_robin, format_table, format_elo,
-                   budget_ladder, elo_interval, _fmt_elo)
+                   budget_ladder, elo_interval, _fmt_elo, format_ratings)
 from .mcts import MCTS
 
 
@@ -69,6 +69,8 @@ def cmd_tournament(args, out):
     out.write(format_table(names, standings, pairs) + "\n")
     out.write("\nHead-to-head Elo difference (first agent minus second):\n")
     out.write(format_elo(names, pairs) + "\n")
+    out.write("\nRatings (Bradley-Terry fit to all games, average 0):\n")
+    out.write(format_ratings(names, pairs) + "\n")
     red_wins = sum(1 for r in records if r.winner == RED)
     out.write("\nfirst-player (red) wins: %d/%d (%.1f%%)\n"
               % (red_wins, len(records), 100.0 * red_wins / max(1, len(records))))

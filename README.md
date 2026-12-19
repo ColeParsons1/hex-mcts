@@ -104,7 +104,8 @@ This project has three layers:
   `mcts:1000:rave` beat `mcts:1000` 37-3 and the equal-time `mcts:1700`
   31-9 (Elo -215, 95% CI -341 .. -89 for plain UCT)
 * Seeded round-robin tournaments: cross table, win rates, head-to-head
-  Elo differences with 95% Wilson intervals, first-player advantage and a
+  Elo differences with 95% Wilson intervals, a Bradley-Terry rating list
+  fitted to all games (half-win prior per pair so sweeps stay finite), first-player advantage and a
   full text transcript of every game
 * `analyze` ranks the replies in any position given as a move list
 * `selfplay` prints one annotated game; `play` lets you play against the
@@ -195,6 +196,12 @@ random          vs mcts:2000:c=0.4   0-10  Elo  -inf  (95% CI -inf .. -166)
 mcts:200        vs mcts:2000         0-10  Elo  -inf  (95% CI -inf .. -166)
 mcts:200        vs mcts:2000:c=0.4   1-9   Elo  -382  (95% CI -696 .. -67)
 mcts:2000       vs mcts:2000:c=0.4   5-5   Elo    +0  (95% CI -204 .. +204)
+
+Ratings (Bradley-Terry fit to all games, average 0):
+ 1. mcts:2000        +279
+ 2. mcts:2000:c=0.4  +253
+ 3. mcts:200         -80
+ 4. random           -452
 
 first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)

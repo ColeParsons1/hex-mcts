@@ -335,3 +335,42 @@ def budget_ladder(budgets, size=7, games=10, seed=0, suffix="", on_game=None,
                                   jobs=jobs)
         rungs.append((hi_spec, lo_spec, pairs[(hi_spec, lo_spec)], games))
     return rungs
+
+
+def bradley_terry(names, pair_results, prior=0.5, iterations=1000):
+    """Elo ratings fitted to all head-to-head results at once.
+
+    Bradley-Terry maximum likelihood via the MM algorithm, with ``prior``
+    virtual wins added in both directions for every pair that played, so
+    clean sweeps give finite ratings.  Ratings are shifted to average 0.
+    Returns ``{name: elo}``."""
+    wins = {a: 0.0 for a in names}
+    games = {}
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            w_ab = pair_results.get((a, b), 0)
+            w_ba = pair_results.get((b, a), 0)
+            if w_ab + w_ba == 0:
+                continue
+            games[(a, b)] = games[(b, a)] = w_ab + w_ba + 2 * prior
+            wins[a] += w_ab + prior
+            wins[b] += w_ba + prior
+    gamma = {a: 1.0 for a in names}
+    for _ in range(iterations):
+        new = {}
+        for a in names:
+            denom = sum(n / (gamma[a] + gamma[b])
+                        for (x, b), n in games.items() if x == a)
+            new[a] = wins[a] / denom if denom else gamma[a]
+        # Normalise the geometric mean to 1 to keep numbers stable.
+        log_mean = sum(math.log(g) for g in new.values()) / len(new)
+        gamma = {a: g / math.exp(log_mean) for a, g in new.items()}
+    return {a: 400.0 * math.log10(g) for a, g in gamma.items()}
+
+
+def format_ratings(names, pair_results):
+    ratings = bradley_terry(names, pair_results)
+    width = max(len(n) for n in names)
+    order = sorted(names, key=lambda n: -ratings[n])
+    return "\n".join("%2d. %s  %s" % (i + 1, n.ljust(width), _fmt_elo(ratings[n]))
+                     for i, n in enumerate(order))

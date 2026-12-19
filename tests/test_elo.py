@@ -3,7 +3,8 @@
 import math
 import unittest
 
-from hexmcts.game import elo_from_score, elo_interval, format_elo
+from hexmcts.game import (bradley_terry, elo_from_score, elo_interval, format_elo,
+                          format_ratings)
 
 
 class EloTests(unittest.TestCase):
@@ -47,6 +48,32 @@ class EloTests(unittest.TestCase):
     def test_format_elo(self):
         text = format_elo(["a", "bb"], {("a", "bb"): 15, ("bb", "a"): 5})
         self.assertEqual(text, "a  vs bb  15-5   Elo  +191  (95% CI +22 .. +360)")
+
+
+class BradleyTerryTests(unittest.TestCase):
+    def test_even_results_give_equal_ratings(self):
+        r = bradley_terry(["a", "b"], {("a", "b"): 5, ("b", "a"): 5})
+        self.assertAlmostEqual(r["a"], 0, places=6)
+        self.assertAlmostEqual(r["b"], 0, places=6)
+
+    def test_two_players_match_smoothed_score(self):
+        # With a 0.5-win prior each way, 15-5 behaves like 15.5 of 21.
+        r = bradley_terry(["a", "b"], {("a", "b"): 15, ("b", "a"): 5})
+        self.assertAlmostEqual(r["a"] - r["b"], elo_from_score(15.5 / 21), places=3)
+        self.assertAlmostEqual(r["a"] + r["b"], 0, places=6)
+
+    def test_sweeps_stay_finite_and_ordered(self):
+        names = ["weak", "mid", "strong"]
+        results = {("mid", "weak"): 10, ("weak", "mid"): 0,
+                   ("strong", "weak"): 10, ("weak", "strong"): 0,
+                   ("strong", "mid"): 7, ("mid", "strong"): 3}
+        r = bradley_terry(names, results)
+        self.assertTrue(all(math.isfinite(v) for v in r.values()))
+        self.assertGreater(r["strong"], r["mid"])
+        self.assertGreater(r["mid"], r["weak"])
+        lines = format_ratings(names, results).splitlines()
+        self.assertTrue(lines[0].startswith(" 1. strong"))
+        self.assertTrue(lines[2].startswith(" 3. weak"))
 
 
 if __name__ == "__main__":
