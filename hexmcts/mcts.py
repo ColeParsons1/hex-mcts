@@ -40,7 +40,8 @@ def opponent_wins(board):
 
 
 class Node(object):
-    __slots__ = ("move", "parent", "player", "children", "untried", "wins", "visits")
+    __slots__ = ("move", "parent", "player", "children", "untried", "wins", "visits",
+                 "amaf_wins", "amaf_visits")
 
     def __init__(self, move, parent, player, untried):
         self.move = move          # cell played to reach this node (None at root)
@@ -50,6 +51,10 @@ class Node(object):
         self.untried = untried    # moves not yet expanded (drawn at random)
         self.wins = 0.0
         self.visits = 0
+        # All-moves-as-first statistics (RAVE): playouts from the parent in
+        # which ``player`` ended up owning ``move`` at any point.
+        self.amaf_wins = 0.0
+        self.amaf_visits = 0
 
     def win_rate(self):
         return self.wins / self.visits if self.visits else 0.0
@@ -97,7 +102,7 @@ class MCTS(object):
     """
 
     def __init__(self, iterations=1000, c=1.0, seed=None, time_limit=None,
-                 reuse=False):
+                 reuse=False, rave=0):
         if iterations < 1:
             raise ValueError("iterations must be >= 1")
         if not c >= 0:   # also rejects NaN
@@ -111,6 +116,11 @@ class MCTS(object):
         # Tree reuse: keep the searched tree and, on the next call, start
         # from the subtree for the moves played since (if it was expanded).
         self.reuse = reuse
+        # RAVE equivalence constant k: 0 disables RAVE; otherwise a child's
+        # value blends its AMAF rate with weight sqrt(k / (3 n + k)).
+        if rave < 0:
+            raise ValueError("rave must be >= 0, got %r" % (rave,))
+        self.rave = rave
         self._tree = None        # (root node, board.moves at that root)
 
     def search(self, board):
@@ -156,6 +166,7 @@ class MCTS(object):
         def apply_swap(cells, first):
             cells[first] = EMPTY
             cells[transpose(n, first)] = BLUE
+        rave_k = self.rave
         randbelow = rng.randrange
         sample = rng.sample
 
@@ -171,8 +182,11 @@ class MCTS(object):
                 log_n = math.log(node.visits)
                 best, best_score = None, -math.inf
                 for child in node.children:
-                    score = (child.wins / child.visits
-                             + c * math.sqrt(log_n / child.visits))
+                    q = child.wins / child.visits
+                    if rave_k and child.amaf_visits:
+                        beta = math.sqrt(rave_k / (3.0 * child.visits + rave_k))
+                        q = (1 - beta) * q + beta * child.amaf_wins / child.amaf_visits
+                    score = q + c * math.sqrt(log_n / child.visits)
                     if score > best_score:
                         best, best_score = child, score
                 node = best
@@ -220,11 +234,24 @@ class MCTS(object):
             winner = full_board_winner(n, cells, neighbors)
 
             # 4. backpropagation
+            leaf = node
             while node is not None:
                 node.visits += 1
                 if node.player == winner:
                     node.wins += 1.0
                 node = node.parent
+            if rave_k:
+                # Every child whose cell its player ended up owning shares
+                # this playout's result (cells only fill, so it was empty
+                # at the parent).
+                node = leaf
+                while node is not None:
+                    for ch in node.children:
+                        if ch.move >= 0 and cells[ch.move] == ch.player:
+                            ch.amaf_visits += 1
+                            if ch.player == winner:
+                                ch.amaf_wins += 1.0
+                    node = node.parent
 
             if self.time_limit is not None and time.time() - start > self.time_limit:
                 break

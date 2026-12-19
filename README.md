@@ -88,7 +88,12 @@ This project has three layers:
 * Per-move statistics: visits and estimated win rate for every root move
 * Agent spec strings: `random`, `mcts:2000`, `mcts:2000:c=0.4`,
   `mcts:2000:reuse` (keep the subtree for the moves played since the last
-  search)
+  search), `mcts:2000:rave` or `mcts:2000:rave=K` (RAVE)
+* RAVE / all-moves-as-first statistics, blended into UCT selection with
+  weight sqrt(k / (3n + k)). It costs about 1.7x per playout (7x7: 13,200
+  vs 7,900 playouts/s) but wins anyway: on 7x7 (40 games, seed 3)
+  `mcts:1000:rave` beat `mcts:1000` 37-3 and the equal-time `mcts:1700`
+  31-9 (Elo -215, 95% CI -341 .. -89 for plain UCT)
 * Seeded round-robin tournaments: cross table, win rates, head-to-head
   Elo differences with 95% Wilson intervals, first-player advantage and a
   full text transcript of every game
@@ -112,8 +117,8 @@ board — each one must land as a steeper win-rate-vs-budget curve on
 * **11x11 budget ladder as a standing benchmark**: commit a script that
       runs the budget curve (1000/4000/16000 playouts) on 11x11 and
       fails if win rate is not monotone in budget
-* **RAVE / AMAF statistics** to share playout results across moves —
-      the classic multiplier on search efficiency
+* RAVE tuning: the equivalence constant k (default 300) is untuned, and
+      AMAF values could seed newly expanded children
 * **Bridge-pattern playout policy** (answer intrusions into two-bridges)
       to make each playout far more informative than uniform random
 * **Playout speed**: profile the flood fill and union-find paths; bar is

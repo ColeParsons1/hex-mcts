@@ -116,6 +116,35 @@ class TreeReuseTests(unittest.TestCase):
         self.assertFalse(parse_agent("mcts:300").engine.reuse)
 
 
+class RaveTests(unittest.TestCase):
+    def test_amaf_statistics_are_collected(self):
+        engine = MCTS(iterations=600, seed=1, rave=300)
+        b = HexBoard(4)
+        engine_plain = MCTS(iterations=600, seed=1)
+        # AMAF counts at the root exceed real visits: each playout updates
+        # every child whose cell red ended up owning.
+        engine.reuse = True
+        r = engine.search(b)
+        root = engine._tree[0]
+        self.assertGreater(sum(ch.amaf_visits for ch in root.children),
+                           sum(ch.visits for ch in root.children))
+        engine_plain.reuse = True
+        engine_plain.search(b)
+        self.assertEqual(sum(ch.amaf_visits for ch in engine_plain._tree[0].children), 0)
+
+    def test_rave_specs_and_validation(self):
+        self.assertEqual(parse_agent("mcts:100:rave").engine.rave, 300)
+        self.assertEqual(parse_agent("mcts:100:rave=50:c=0.5").engine.rave, 50)
+        for bad in ("mcts:100:rave=x", "mcts:100:rave=-1"):
+            with self.assertRaises(ValueError):
+                parse_agent(bad)
+
+    def test_rave_beats_plain_uct_on_5x5(self):
+        standings, _, _ = round_robin(["mcts:500:rave", "mcts:500"], size=5,
+                                      games_per_pair=10, seed=4)
+        self.assertGreaterEqual(standings["mcts:500:rave"].wins, 6)
+
+
 class StrengthTests(unittest.TestCase):
     def test_mcts_2000_beats_random_on_5x5(self):
         """Seeded: MCTS(2000 playouts) wins >= 75% of 20 games vs random."""

@@ -25,8 +25,10 @@ class RandomPlayer(object):
 class MCTSPlayer(object):
     """Wraps :class:`hexmcts.mcts.MCTS` as a player."""
 
-    def __init__(self, iterations=1000, c=1.0, seed=None, name=None, reuse=False):
-        self.engine = MCTS(iterations=iterations, c=c, seed=seed, reuse=reuse)
+    def __init__(self, iterations=1000, c=1.0, seed=None, name=None, reuse=False,
+                 rave=0):
+        self.engine = MCTS(iterations=iterations, c=c, seed=seed, reuse=reuse,
+                           rave=rave)
         self.name = name or ("mcts:%d" % iterations if c == 1.0
                              else "mcts:%d:c=%g" % (iterations, c))
         self._last = None
@@ -48,7 +50,8 @@ def parse_agent(spec, seed=None):
     """Build a player from a spec string.
 
     ``random``, ``mcts:2000``, ``mcts:2000:c=0.5`` (exploration constant)
-    or ``mcts:2000:reuse`` (keep the search tree between moves); options
+    or ``mcts:2000:reuse`` (keep the search tree between moves) or
+    ``mcts:2000:rave`` / ``mcts:2000:rave=K`` (RAVE, default K=300); options
     can be combined, e.g. ``mcts:2000:c=0.5:reuse``.
     """
     parts = spec.strip().lower().split(":")
@@ -62,18 +65,28 @@ def parse_agent(spec, seed=None):
             raise ValueError("playout count must be an integer in %r" % spec)
         c = 1.0
         reuse = False
+        rave = 0
         for extra in parts[2:]:
             if extra == "reuse":
                 reuse = True
                 continue
+            if extra == "rave":
+                rave = 300
+                continue
             key, _, value = extra.partition("=")
+            if key == "rave" and value:
+                try:
+                    rave = int(value)
+                except ValueError:
+                    raise ValueError("rave must be an integer in %r" % spec)
+                continue
             if key != "c" or not value:
                 raise ValueError("unknown MCTS option %r in %r" % (extra, spec))
             try:
                 c = float(value)
             except ValueError:
                 raise ValueError("c must be a number in %r" % spec)
-        player = MCTSPlayer(iterations, c, seed, reuse=reuse)
+        player = MCTSPlayer(iterations, c, seed, reuse=reuse, rave=rave)
         player.name = spec.strip()
         return player
     raise ValueError("unknown agent spec %r (use random, mcts:N, mcts:N:c=X "
