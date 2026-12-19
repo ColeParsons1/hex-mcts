@@ -96,6 +96,12 @@ def cmd_selfplay(args, out):
         with open(args.svg, "w") as f:
             f.write(board_svg(rec.final_board(), title=title))
         out.write("final board written to %s\n" % args.svg)
+    if args.sgf:
+        from .sgf import game_to_sgf
+        with open(args.sgf, "w") as f:
+            f.write(game_to_sgf(rec.size, rec.moves, rec.red_name, rec.blue_name,
+                                rec.winner, rec.swap))
+        out.write("game written to %s (SGF)\n" % args.sgf)
     return 0
 
 
@@ -235,6 +241,8 @@ def build_parser():
     p.add_argument("--blue", type=_agent_arg, default="mcts:2000")
     p.add_argument("--svg", metavar="FILE",
                    help="also write the final board as an SVG image")
+    p.add_argument("--sgf", metavar="FILE",
+                   help="also write the game as SGF (GM[11], HexGui style)")
     p.add_argument("--swap", action="store_true",
                    help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=0)

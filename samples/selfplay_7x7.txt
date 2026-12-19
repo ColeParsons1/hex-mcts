@@ -32,5 +32,6 @@
       6 R R B . . R B
        7 . B R . . R B
            (R: left-right, B: top-bottom)
-winner: blue (mcts:3000:c=0.4) after 24 moves, 5.77s
+winner: blue (mcts:3000:c=0.4) after 24 moves, 5.07s
 final board written to samples/selfplay_7x7.svg
+game written to samples/selfplay_7x7.sgf (SGF)

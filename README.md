@@ -234,7 +234,7 @@ winner: blue (mcts:200) after 16 moves, 0.04s
 
 ```
 $ python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:3000:c=0.4 --seed 1 \
-      --svg samples/selfplay_7x7.svg
+      --svg samples/selfplay_7x7.svg --sgf samples/selfplay_7x7.sgf
 ...
  21. red  f6    (3000 playouts, est. win 32%)
  22. blue g6    (3000 playouts, est. win 86%)
@@ -249,14 +249,18 @@ $ python3 -m hexmcts selfplay --size 7 --red mcts:3000 --blue mcts:3000:c=0.4 --
       6 R R B . . R B
        7 . B R . . R B
            (R: left-right, B: top-bottom)
-winner: blue (mcts:3000:c=0.4) after 24 moves, 5.34s
+winner: blue (mcts:3000:c=0.4) after 24 moves, 5.07s
 final board written to samples/selfplay_7x7.svg
+game written to samples/selfplay_7x7.sgf (SGF)
 ```
 
 (Saved in [`samples/selfplay_7x7.txt`](samples/selfplay_7x7.txt).) `--svg`
 writes the final position as a standalone image with move numbers and
 the winning chain outlined: [`samples/selfplay_7x7.svg`](samples/selfplay_7x7.svg).
-To view it in a browser, run `python3 -m http.server 8000` in the repo
+`--sgf` saves the game as SGF (`GM[11]`, HexGui conventions: Black is
+the first player, moves like `c3`, `swap-pieces`), which HexGui and other
+Hex tools open: [`samples/selfplay_7x7.sgf`](samples/selfplay_7x7.sgf).
+To view the SVG in a browser, run `python3 -m http.server 8000` in the repo
 and open http://localhost:8000/samples/selfplay_7x7.svg.
 
 ### Budget ladder
@@ -385,6 +389,7 @@ hex-mcts/
 │   ├── board.py      # rhombus board, union-find win detection
 │   ├── mcts.py       # UCT search with full-board random playouts
 │   ├── game.py       # players, transcripts, round-robin harness
+│   ├── sgf.py        # SGF export/import (GM[11], HexGui style)
 │   ├── svg.py        # SVG board image (move numbers, winning chain)
 │   ├── cli.py        # tournament / selfplay / play subcommands
 │   └── __main__.py   # python3 -m hexmcts
