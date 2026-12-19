@@ -184,20 +184,33 @@ class Standing(object):
         return self.wins / self.games if self.games else 0.0
 
 
+def _play_scheduled(task):
+    """Play one scheduled tournament game (module level so worker
+    processes can run it)."""
+    a, b, a_seed, b_seed, a_is_red, size, swap = task
+    pa, pb = parse_agent(a, a_seed), parse_agent(b, b_seed)
+    red, blue = (pa, pb) if a_is_red else (pb, pa)
+    return play_game(red, blue, size, swap=swap)
+
+
 def round_robin(agent_specs, size=5, games_per_pair=10, seed=0, on_game=None,
-                swap=False):
+                swap=False, jobs=1):
     """Every pair of agents plays ``games_per_pair`` games, colours alternating.
 
     Returns ``(standings, pair_results, records)`` where ``standings`` maps
     agent name -> :class:`Standing`, ``pair_results`` maps
     ``(a, b) -> wins of a against b`` and ``records`` lists every GameRecord.
+    With ``jobs > 1`` games run in that many worker processes; every game
+    keeps its own seed, so results are identical to a serial run.
     """
     names = [s.strip() for s in agent_specs]
     if len(set(names)) != len(names):
         raise ValueError("agent specs must be unique")
+    if jobs < 1:
+        raise ValueError("jobs must be >= 1")
     standings = {name: Standing(name) for name in names}
     pair_results = {}
-    records = []
+    tasks = []
     pair_index = 0
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
@@ -205,27 +218,39 @@ def round_robin(agent_specs, size=5, games_per_pair=10, seed=0, on_game=None,
             pair_results[(a, b)] = 0
             pair_results[(b, a)] = 0
             for g in range(games_per_pair):
-                a_is_red = g % 2 == 0
-                pa = parse_agent(a, game_seed(seed, pair_index, g, 0))
-                pb = parse_agent(b, game_seed(seed, pair_index, g, 1))
-                red, blue = (pa, pb) if a_is_red else (pb, pa)
-                rec = play_game(red, blue, size, swap=swap)
-                records.append(rec)
-                winner = rec.winner_name
-                loser = rec.blue_name if winner == rec.red_name else rec.red_name
-                pair_results[(winner, loser)] += 1
-                for name, color in ((rec.red_name, RED), (rec.blue_name, BLUE)):
-                    st = standings[name]
-                    st.games += 1
-                    if color == RED:
-                        st.red_games += 1
-                    if rec.winner == color:
-                        st.wins += 1
-                        if color == RED:
-                            st.red_wins += 1
-                if on_game is not None:
-                    on_game(rec)
+                tasks.append((a, b, game_seed(seed, pair_index, g, 0),
+                              game_seed(seed, pair_index, g, 1), g % 2 == 0, size, swap))
             pair_index += 1
+
+    records = []
+    pool = None
+    if jobs > 1 and len(tasks) > 1:
+        import multiprocessing
+        pool = multiprocessing.Pool(min(jobs, len(tasks)))
+        results = pool.imap(_play_scheduled, tasks)
+    else:
+        results = (_play_scheduled(t) for t in tasks)
+    try:
+        for rec in results:
+            records.append(rec)
+            winner = rec.winner_name
+            loser = rec.blue_name if winner == rec.red_name else rec.red_name
+            pair_results[(winner, loser)] += 1
+            for name, color in ((rec.red_name, RED), (rec.blue_name, BLUE)):
+                st = standings[name]
+                st.games += 1
+                if color == RED:
+                    st.red_games += 1
+                if rec.winner == color:
+                    st.wins += 1
+                    if color == RED:
+                        st.red_wins += 1
+            if on_game is not None:
+                on_game(rec)
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()
     return standings, pair_results, records
 
 
@@ -292,7 +317,8 @@ def format_elo(names, pair_results):
     return "\n".join(lines)
 
 
-def budget_ladder(budgets, size=7, games=10, seed=0, suffix="", on_game=None):
+def budget_ladder(budgets, size=7, games=10, seed=0, suffix="", on_game=None,
+                  jobs=1):
     """Play each budget against the next smaller one.
 
     ``budgets`` are playout counts; ``suffix`` is appended to every agent
@@ -305,6 +331,7 @@ def budget_ladder(budgets, size=7, games=10, seed=0, suffix="", on_game=None):
     rungs = []
     for i, (low, high) in enumerate(zip(budgets, budgets[1:])):
         hi_spec, lo_spec = "mcts:%d%s" % (high, suffix), "mcts:%d%s" % (low, suffix)
-        _, pairs, _ = round_robin([hi_spec, lo_spec], size, games, seed + i, on_game)
+        _, pairs, _ = round_robin([hi_spec, lo_spec], size, games, seed + i, on_game,
+                                  jobs=jobs)
         rungs.append((hi_spec, lo_spec, pairs[(hi_spec, lo_spec)], games))
     return rungs

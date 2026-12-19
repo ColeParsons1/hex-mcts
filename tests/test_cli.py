@@ -34,6 +34,15 @@ class CliTests(unittest.TestCase):
             outs.append(out.getvalue())
         self.assertEqual(outs[0], outs[1])
 
+    def test_parallel_tournament_matches_serial(self):
+        outs = []
+        for jobs in ("1", "3"):
+            out = io.StringIO()
+            main(["tournament", "--size", "4", "--agents", "random", "mcts:50",
+                  "mcts:200", "--games", "4", "--seed", "8", "--jobs", jobs], out=out)
+            outs.append(out.getvalue())
+        self.assertEqual(outs[0], outs[1])
+
     def test_selfplay_prints_transcript(self):
         out = io.StringIO()
         main(["selfplay", "--size", "4", "--red", "mcts:100", "--blue", "random"], out=out)
@@ -127,6 +136,7 @@ class CliValidationTests(unittest.TestCase):
             (["selfplay", "--red", "alphazero"], "unknown agent spec"),
             (["play", "--playouts", "0"], "playouts must be >= 1"),
             (["analyze", "--moves", "a1 a1"], "bad move list: cell a1 is occupied"),
+            (["tournament", "--jobs", "0"], "jobs must be >= 1"),
             (["analyze", "--moves", "zz"], "bad move list"),
         ]
         for argv, message in cases:

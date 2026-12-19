@@ -131,7 +131,8 @@ board — each one must land as a steeper win-rate-vs-budget curve on
       and on 11x11, where they cost 2.2x per playout
 * **Playout speed**: profile the flood fill and union-find paths; bar is
       more playouts/s at identical results
-* Root parallelism via `multiprocessing`
+* Root parallelism inside one search (tournaments already run games in
+      parallel with `--jobs`)
 * Tree reuse pays off only at larger budgets: at 1000 playouts on 7x7
       a reusing player inherits ~2 visits per move and scored 22-18
       (not significant); at 5000 on 5x5 it inherits up to ~250
@@ -199,7 +200,8 @@ first-player (red) wins: 32/60 (53.3%)
 transcript written to samples/tournament_5x5.txt (60 games)
 ```
 
-That run takes about 30 seconds. The results show the expected strength
+That run takes about 30 seconds; `--jobs 4` runs games in four worker
+processes with byte-identical output (6.6 s instead of 28.4 s here). The results show the expected strength
 order: more playouts beat fewer; at 2000 playouts the default `c=1.0` and
 a lower exploration constant (`c=0.4`) split their games 5 to 5 on 5x5.
 

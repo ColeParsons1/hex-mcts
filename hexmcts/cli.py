@@ -63,7 +63,7 @@ def cmd_tournament(args, out):
             out.flush()
 
     standings, pairs, records = round_robin(names, args.size, args.games,
-                                            args.seed, on_game, args.swap)
+                                            args.seed, on_game, args.swap, args.jobs)
     out.write("\nWins (row agent vs column agent):\n")
     out.write(format_table(names, standings, pairs) + "\n")
     out.write("\nHead-to-head Elo difference (first agent minus second):\n")
@@ -193,7 +193,8 @@ def cmd_ladder(args, out):
     out.write("Budget ladder on %dx%d, %d games per rung, seed %d%s\n"
               % (args.size, args.size, args.games, args.seed,
                  ", RAVE" if args.rave else ""))
-    rungs = budget_ladder(args.budgets, args.size, args.games, args.seed, suffix)
+    rungs = budget_ladder(args.budgets, args.size, args.games, args.seed, suffix,
+                          jobs=args.jobs)
     monotone = True
     for hi, lo, wins, games in rungs:
         elo, low, high = elo_interval(wins, games)
@@ -223,6 +224,8 @@ def build_parser():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--transcript", help="write every game to this text file")
     p.add_argument("--quiet", action="store_true", help="no per-game lines")
+    p.add_argument("--jobs", type=_int_range(1, what="jobs"), default=1,
+                   help="worker processes (results are the same as with 1)")
     p.add_argument("--swap", action="store_true",
                    help="swap (pie) rule: Blue may take over Red's first stone")
 
@@ -244,6 +247,8 @@ def build_parser():
                    help="games per rung")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--rave", action="store_true", help="use RAVE agents")
+    p.add_argument("--jobs", type=_int_range(1, what="jobs"), default=1,
+                   help="worker processes (results are the same as with 1)")
 
     p = sub.add_parser("analyze", help="rank the moves in a position")
     p.add_argument("--size", type=SIZE, default=7)
