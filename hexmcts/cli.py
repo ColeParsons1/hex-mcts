@@ -16,10 +16,35 @@ from .game import parse_agent, play_game, round_robin, format_table
 from .mcts import MCTS
 
 
+def _int_range(lo, hi=None, what="value"):
+    """argparse type for an integer in [lo, hi]."""
+    def parse(text):
+        try:
+            value = int(text)
+        except ValueError:
+            raise argparse.ArgumentTypeError("%s must be an integer: %r" % (what, text))
+        if value < lo or (hi is not None and value > hi):
+            if hi is None:
+                raise argparse.ArgumentTypeError("%s must be >= %d" % (what, lo))
+            raise argparse.ArgumentTypeError("%s must be in %d..%d" % (what, lo, hi))
+        return value
+    return parse
+
+
+def _agent_arg(text):
+    try:
+        parse_agent(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc))
+    return text.strip()
+
+
 def cmd_tournament(args, out):
     names = [a.strip() for a in args.agents]
-    for name in names:
-        parse_agent(name)  # validate early
+    if len(names) < 2:
+        raise ValueError("a tournament needs at least two agents")
+    if len(set(names)) != len(names):
+        raise ValueError("agent specs must be unique")
     out.write("Round robin on %dx%d, %d games per pair, seed %d\n"
               % (args.size, args.size, args.games, args.seed))
     out.write("agents: %s\n\n" % ", ".join(names))
@@ -96,6 +121,9 @@ def cmd_play(args, out, inp=input):
     return 0
 
 
+SIZE = _int_range(1, 26, what="board size")
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="python3 -m hexmcts",
@@ -103,23 +131,25 @@ def build_parser():
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("tournament", help="round-robin between agents")
-    p.add_argument("--size", type=int, default=5)
-    p.add_argument("--agents", nargs="+", default=["random", "mcts:200", "mcts:2000"],
+    p.add_argument("--size", type=SIZE, default=5)
+    p.add_argument("--agents", nargs="+", type=_agent_arg,
+                   default=["random", "mcts:200", "mcts:2000"],
                    help="agent specs: random, mcts:N, mcts:N:c=X")
-    p.add_argument("--games", type=int, default=10, help="games per pair")
+    p.add_argument("--games", type=_int_range(1, what="games"), default=10,
+                   help="games per pair")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--transcript", help="write every game to this text file")
     p.add_argument("--quiet", action="store_true", help="no per-game lines")
 
     p = sub.add_parser("selfplay", help="play and print one game")
-    p.add_argument("--size", type=int, default=7)
-    p.add_argument("--red", default="mcts:2000")
-    p.add_argument("--blue", default="mcts:2000")
+    p.add_argument("--size", type=SIZE, default=7)
+    p.add_argument("--red", type=_agent_arg, default="mcts:2000")
+    p.add_argument("--blue", type=_agent_arg, default="mcts:2000")
     p.add_argument("--seed", type=int, default=0)
 
     p = sub.add_parser("play", help="play against the engine")
-    p.add_argument("--size", type=int, default=7)
-    p.add_argument("--playouts", type=int, default=3000)
+    p.add_argument("--size", type=SIZE, default=7)
+    p.add_argument("--playouts", type=_int_range(1, what="playouts"), default=3000)
     p.add_argument("--c", type=float, default=1.0, help="UCT exploration constant")
     p.add_argument("--color", choices=["red", "blue"], default="red")
     p.add_argument("--seed", type=int, default=None)

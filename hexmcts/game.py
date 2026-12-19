@@ -51,13 +51,19 @@ def parse_agent(spec, seed=None):
     if kind == "random" and len(parts) == 1:
         return RandomPlayer(seed)
     if kind == "mcts":
-        iterations = int(parts[1]) if len(parts) > 1 and parts[1] else 1000
+        try:
+            iterations = int(parts[1]) if len(parts) > 1 and parts[1] else 1000
+        except ValueError:
+            raise ValueError("playout count must be an integer in %r" % spec)
         c = 1.0
         for extra in parts[2:]:
             key, _, value = extra.partition("=")
             if key != "c" or not value:
                 raise ValueError("unknown MCTS option %r in %r" % (extra, spec))
-            c = float(value)
+            try:
+                c = float(value)
+            except ValueError:
+                raise ValueError("c must be a number in %r" % spec)
         player = MCTSPlayer(iterations, c, seed)
         player.name = spec.strip()
         return player
