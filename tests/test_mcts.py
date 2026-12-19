@@ -82,6 +82,40 @@ class MCTSTests(unittest.TestCase):
         self.assertEqual(g1.winner, g2.winner)
 
 
+class TreeReuseTests(unittest.TestCase):
+    def test_subtree_carries_over(self):
+        b = HexBoard(5)
+        engine = MCTS(iterations=3000, seed=1, reuse=True)
+        first = engine.search(b)
+        self.assertEqual(first.reused, 0)
+        b.play(first.move)
+        b.play(MCTS(iterations=3000, seed=1).search(b).move)   # opponent reply
+        second = engine.search(b)
+        self.assertGreater(second.reused, 0)
+        self.assertEqual(second.iterations, 3000)
+        # The reused root's own first visit (its expansion) has no child.
+        self.assertEqual(sum(v for _, v, _ in second.children),
+                         second.reused + 3000 - 1)
+
+    def test_unrelated_position_starts_fresh(self):
+        engine = MCTS(iterations=500, seed=1, reuse=True)
+        engine.search(HexBoard(5))
+        fresh = HexBoard.from_moves(5, [24, 23])
+        engine._tree = (engine._tree[0], [3])      # history does not match
+        self.assertEqual(engine.search(fresh).reused, 0)
+
+    def test_reuse_off_by_default(self):
+        engine = MCTS(iterations=200, seed=1)
+        engine.search(HexBoard(4))
+        self.assertIsNone(engine._tree)
+
+    def test_agent_spec(self):
+        p = parse_agent("mcts:300:c=0.5:reuse")
+        self.assertTrue(p.engine.reuse)
+        self.assertAlmostEqual(p.engine.c, 0.5)
+        self.assertFalse(parse_agent("mcts:300").engine.reuse)
+
+
 class StrengthTests(unittest.TestCase):
     def test_mcts_2000_beats_random_on_5x5(self):
         """Seeded: MCTS(2000 playouts) wins >= 75% of 20 games vs random."""

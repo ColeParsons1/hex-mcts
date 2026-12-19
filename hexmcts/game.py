@@ -25,8 +25,8 @@ class RandomPlayer(object):
 class MCTSPlayer(object):
     """Wraps :class:`hexmcts.mcts.MCTS` as a player."""
 
-    def __init__(self, iterations=1000, c=1.0, seed=None, name=None):
-        self.engine = MCTS(iterations=iterations, c=c, seed=seed)
+    def __init__(self, iterations=1000, c=1.0, seed=None, name=None, reuse=False):
+        self.engine = MCTS(iterations=iterations, c=c, seed=seed, reuse=reuse)
         self.name = name or ("mcts:%d" % iterations if c == 1.0
                              else "mcts:%d:c=%g" % (iterations, c))
         self._last = None
@@ -47,7 +47,9 @@ class MCTSPlayer(object):
 def parse_agent(spec, seed=None):
     """Build a player from a spec string.
 
-    ``random``, ``mcts:2000`` or ``mcts:2000:c=0.5`` (exploration constant).
+    ``random``, ``mcts:2000``, ``mcts:2000:c=0.5`` (exploration constant)
+    or ``mcts:2000:reuse`` (keep the search tree between moves); options
+    can be combined, e.g. ``mcts:2000:c=0.5:reuse``.
     """
     parts = spec.strip().lower().split(":")
     kind = parts[0]
@@ -59,7 +61,11 @@ def parse_agent(spec, seed=None):
         except ValueError:
             raise ValueError("playout count must be an integer in %r" % spec)
         c = 1.0
+        reuse = False
         for extra in parts[2:]:
+            if extra == "reuse":
+                reuse = True
+                continue
             key, _, value = extra.partition("=")
             if key != "c" or not value:
                 raise ValueError("unknown MCTS option %r in %r" % (extra, spec))
@@ -67,10 +73,11 @@ def parse_agent(spec, seed=None):
                 c = float(value)
             except ValueError:
                 raise ValueError("c must be a number in %r" % spec)
-        player = MCTSPlayer(iterations, c, seed)
+        player = MCTSPlayer(iterations, c, seed, reuse=reuse)
         player.name = spec.strip()
         return player
-    raise ValueError("unknown agent spec %r (use random, mcts:N or mcts:N:c=X)" % spec)
+    raise ValueError("unknown agent spec %r (use random, mcts:N, mcts:N:c=X "
+                     "or mcts:N:reuse)" % spec)
 
 
 class GameRecord(object):

@@ -86,7 +86,9 @@ This project has three layers:
   transcripts) and restricts the search to the threatened cells when there
   are several
 * Per-move statistics: visits and estimated win rate for every root move
-* Agent spec strings: `random`, `mcts:2000`, `mcts:2000:c=0.4`
+* Agent spec strings: `random`, `mcts:2000`, `mcts:2000:c=0.4`,
+  `mcts:2000:reuse` (keep the subtree for the moves played since the last
+  search)
 * Seeded round-robin tournaments: cross table, win rates, head-to-head
   Elo differences with 95% Wilson intervals, first-player advantage and a
   full text transcript of every game
@@ -116,7 +118,10 @@ board — each one must land as a steeper win-rate-vs-budget curve on
       to make each playout far more informative than uniform random
 * **Playout speed**: profile the flood fill and union-find paths; bar is
       more playouts/s at identical results
-* **Tree reuse between moves** and root parallelism via `multiprocessing`
+* Root parallelism via `multiprocessing`
+* Tree reuse pays off only at larger budgets: at 1000 playouts on 7x7
+      a reusing player inherits ~2 visits per move and scored 22-18
+      (not significant); at 5000 on 5x5 it inherits up to ~250
 * Swap-aware openings: with `--swap` on, MCTS(1000) as Red still opens
       too strongly and Blue swaps, so Red wins 9/40 instead of 30/40;
       Red's search needs enough visits on Blue's SWAP replies to pick

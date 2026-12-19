@@ -60,6 +60,7 @@ class SearchResult(object):
 
     def __init__(self, move, iterations, elapsed, children, reason=None):
         self.move = move
+        self.reused = 0          # visits inherited from the previous search
         # Set when the move was found without playouts: "winning move" or
         # "forced block".
         self.reason = reason
@@ -95,7 +96,8 @@ class MCTS(object):
         Optional wall-clock cap in seconds; the search stops early if hit.
     """
 
-    def __init__(self, iterations=1000, c=1.0, seed=None, time_limit=None):
+    def __init__(self, iterations=1000, c=1.0, seed=None, time_limit=None,
+                 reuse=False):
         if iterations < 1:
             raise ValueError("iterations must be >= 1")
         if not c >= 0:   # also rejects NaN
@@ -106,6 +108,10 @@ class MCTS(object):
         self.c = c
         self.rng = random.Random(seed)
         self.time_limit = time_limit
+        # Tree reuse: keep the searched tree and, on the next call, start
+        # from the subtree for the moves played since (if it was expanded).
+        self.reuse = reuse
+        self._tree = None        # (root node, board.moves at that root)
 
     def search(self, board):
         """Return a :class:`SearchResult` for the side to move on ``board``."""
@@ -137,7 +143,10 @@ class MCTS(object):
                                 "forced block")
         candidates = threats or legal
 
-        root = Node(None, None, root_player, list(candidates))
+        root = self._reused_root(board) if (self.reuse and not threats) else None
+        reused = root.visits if root is not None else 0
+        if root is None:
+            root = Node(None, None, root_player, list(candidates))
         # Swap rule: at the root (Blue's first move) the stone to take over
         # is fixed; from an empty board it is whatever Red plays at depth 1,
         # and Blue's replies there include SWAP.
@@ -224,7 +233,28 @@ class MCTS(object):
         stats = sorted(((ch.move, ch.visits, ch.win_rate()) for ch in root.children),
                        key=lambda t: (-t[1], t[0]))
         best_move = stats[0][0]
-        return SearchResult(best_move, done, elapsed, stats)
+        if self.reuse:
+            self._tree = (root, list(board.moves))
+        result = SearchResult(best_move, done, elapsed, stats)
+        result.reused = reused
+        return result
+
+    def _reused_root(self, board):
+        """The stored subtree for ``board`` (detached from its parent), or
+        None when the moves since the last search were never expanded."""
+        if self._tree is None:
+            return None
+        node, moves = self._tree
+        if board.moves[:len(moves)] != moves:
+            return None
+        for move in board.moves[len(moves):]:
+            node = next((ch for ch in node.children if ch.move == move), None)
+            if node is None:
+                return None
+        if not node.children and not node.untried:
+            return None
+        node.parent = None
+        return node
 
     def choose(self, board):
         return self.search(board).move
