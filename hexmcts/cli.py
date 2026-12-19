@@ -89,6 +89,13 @@ def cmd_selfplay(args, out):
     blue = parse_agent(args.blue, args.seed * 2 + 2)
     rec = play_game(red, blue, args.size, swap=args.swap)
     out.write(rec.transcript() + "\n")
+    if args.svg:
+        from .svg import board_svg
+        title = "%s (red) vs %s (blue): %s wins" % (rec.red_name, rec.blue_name,
+                                                   COLOR_NAMES[rec.winner])
+        with open(args.svg, "w") as f:
+            f.write(board_svg(rec.final_board(), title=title))
+        out.write("final board written to %s\n" % args.svg)
     return 0
 
 
@@ -206,6 +213,8 @@ def build_parser():
     p.add_argument("--size", type=SIZE, default=7)
     p.add_argument("--red", type=_agent_arg, default="mcts:2000")
     p.add_argument("--blue", type=_agent_arg, default="mcts:2000")
+    p.add_argument("--svg", metavar="FILE",
+                   help="also write the final board as an SVG image")
     p.add_argument("--swap", action="store_true",
                    help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=0)
