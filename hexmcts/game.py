@@ -76,8 +76,10 @@ def parse_agent(spec, seed=None):
 class GameRecord(object):
     """Everything needed to replay and report one game."""
 
-    def __init__(self, size, red_name, blue_name, moves, notes, winner, seconds):
+    def __init__(self, size, red_name, blue_name, moves, notes, winner, seconds,
+                 swap=False):
         self.size = size
+        self.swap = swap
         self.red_name = red_name
         self.blue_name = blue_name
         self.moves = moves
@@ -90,12 +92,13 @@ class GameRecord(object):
         return self.red_name if self.winner == RED else self.blue_name
 
     def final_board(self):
-        return HexBoard.from_moves(self.size, self.moves)
+        return HexBoard.from_moves(self.size, self.moves, swap=self.swap)
 
     def transcript(self):
         """Plain-text transcript: header, numbered moves and final board."""
-        lines = ["%dx%d Hex: %s (red, left-right) vs %s (blue, top-bottom)"
-                 % (self.size, self.size, self.red_name, self.blue_name)]
+        lines = ["%dx%d Hex%s: %s (red, left-right) vs %s (blue, top-bottom)"
+                 % (self.size, self.size, " (swap rule)" if self.swap else "",
+                    self.red_name, self.blue_name)]
         for i, (move, note) in enumerate(zip(self.moves, self.notes)):
             color = "red " if i % 2 == 0 else "blue"
             line = "%3d. %s %-4s" % (i + 1, color, cell_name(self.size, move))
@@ -109,9 +112,10 @@ class GameRecord(object):
         return "\n".join(lines)
 
 
-def play_game(red, blue, size=7, on_move=None):
-    """Play ``red`` against ``blue`` to completion; return a GameRecord."""
-    board = HexBoard(size)
+def play_game(red, blue, size=7, on_move=None, swap=False):
+    """Play ``red`` against ``blue`` to completion; return a GameRecord.
+    ``swap`` enables the pie rule (Blue may take over Red's first stone)."""
+    board = HexBoard(size, swap=swap)
     notes = []
     start = time.time()
     while not board.winner:
@@ -122,7 +126,7 @@ def play_game(red, blue, size=7, on_move=None):
         if on_move is not None:
             on_move(board, move)
     return GameRecord(size, red.name, blue.name, list(board.moves), notes,
-                      board.winner, time.time() - start)
+                      board.winner, time.time() - start, swap)
 
 
 def game_seed(base_seed, pair_index, game_index, slot):
@@ -143,7 +147,8 @@ class Standing(object):
         return self.wins / self.games if self.games else 0.0
 
 
-def round_robin(agent_specs, size=5, games_per_pair=10, seed=0, on_game=None):
+def round_robin(agent_specs, size=5, games_per_pair=10, seed=0, on_game=None,
+                swap=False):
     """Every pair of agents plays ``games_per_pair`` games, colours alternating.
 
     Returns ``(standings, pair_results, records)`` where ``standings`` maps
@@ -167,7 +172,7 @@ def round_robin(agent_specs, size=5, games_per_pair=10, seed=0, on_game=None):
                 pa = parse_agent(a, game_seed(seed, pair_index, g, 0))
                 pb = parse_agent(b, game_seed(seed, pair_index, g, 1))
                 red, blue = (pa, pb) if a_is_red else (pb, pa)
-                rec = play_game(red, blue, size)
+                rec = play_game(red, blue, size, swap=swap)
                 records.append(rec)
                 winner = rec.winner_name
                 loser = rec.blue_name if winner == rec.red_name else rec.red_name

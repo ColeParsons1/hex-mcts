@@ -22,13 +22,16 @@ import math
 import random
 import time
 
-from .board import EMPTY, RED, BLUE, full_board_winner, neighbor_table, other
+from .board import (EMPTY, RED, BLUE, SWAP, full_board_winner, neighbor_table,
+                    other, transpose)
 
 
 def opponent_wins(board):
     """Cells where the side *not* to move would win by playing next."""
     out = []
     for move in board.legal_moves():
+        if move == SWAP:
+            continue
         trial = board.copy()
         trial.to_move = other(board.to_move)
         if trial.play(move):
@@ -135,6 +138,15 @@ class MCTS(object):
         candidates = threats or legal
 
         root = Node(None, None, root_player, list(candidates))
+        # Swap rule: at the root (Blue's first move) the stone to take over
+        # is fixed; from an empty board it is whatever Red plays at depth 1,
+        # and Blue's replies there include SWAP.
+        opening = board.swap and not board.moves
+        fixed_first = board.moves[0] if board.can_swap() else None
+
+        def apply_swap(cells, first):
+            cells[first] = EMPTY
+            cells[transpose(n, first)] = BLUE
         randbelow = rng.randrange
         sample = rng.sample
 
@@ -155,7 +167,11 @@ class MCTS(object):
                     if score > best_score:
                         best, best_score = child, score
                 node = best
-                cells[node.move] = to_move
+                if node.move == SWAP:
+                    apply_swap(cells, fixed_first if fixed_first is not None
+                               else node.parent.move)
+                else:
+                    cells[node.move] = to_move
                 to_move = BLUE if to_move == RED else RED
 
             # 2. expansion
@@ -166,9 +182,16 @@ class MCTS(object):
                 j = randbelow(len(untried))
                 untried[j], untried[-1] = untried[-1], untried[j]
                 move = untried.pop()
-                cells[move] = to_move
+                if move == SWAP:
+                    apply_swap(cells, fixed_first if fixed_first is not None
+                               else node.move)
+                else:
+                    cells[move] = to_move
                 empties = [i for i in range(size) if cells[i] == EMPTY]
-                child = Node(move, node, to_move, list(empties))
+                child_untried = list(empties)
+                if opening and node is root:
+                    child_untried.append(SWAP)
+                child = Node(move, node, to_move, child_untried)
                 node.children.append(child)
                 node = child
                 to_move = BLUE if to_move == RED else RED

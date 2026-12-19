@@ -15,6 +15,11 @@ virtual nodes share a root.
 """
 
 EMPTY, RED, BLUE = 0, 1, 2
+
+# Pseudo-move for the swap (pie) rule: Blue's first move may take over
+# Red's opening stone, mirrored across the short diagonal so it serves
+# Blue's top-bottom goal.
+SWAP = -1
 COLOR_NAMES = {EMPTY: "empty", RED: "red", BLUE: "blue"}
 COLOR_CHARS = {EMPTY: ".", RED: "R", BLUE: "B"}
 
@@ -47,15 +52,27 @@ def neighbor_table(n):
     return _NEIGHBOR_CACHE[n]
 
 
+def transpose(n, cell):
+    """Mirror a cell across the a1-to-corner diagonal: (r, c) -> (c, r)."""
+    r, c = divmod(cell, n)
+    return c * n + r
+
+
 def cell_name(n, cell):
-    """Human-readable coordinate: column letter + 1-based row, e.g. 'c2'."""
+    """Human-readable coordinate: column letter + 1-based row, e.g. 'c2'.
+    The swap pseudo-move is named 'swap'."""
+    if cell == SWAP:
+        return "swap"
     r, c = divmod(cell, n)
     return "%s%d" % (chr(ord("a") + c), r + 1)
 
 
 def parse_cell(n, text):
-    """Parse 'c2' (column letter, 1-based row) into a cell index."""
+    """Parse 'c2' (column letter, 1-based row) into a cell index, or
+    'swap' into the SWAP pseudo-move."""
     text = text.strip().lower()
+    if text == "swap":
+        return SWAP
     if len(text) < 2 or not text[0].isalpha() or not text[1:].isdigit():
         raise IllegalMove("cannot parse cell %r" % text)
     c = ord(text[0]) - ord("a")
@@ -73,10 +90,11 @@ class HexBoard(object):
     tree search.
     """
 
-    def __init__(self, n=11):
+    def __init__(self, n=11, swap=False):
         if n < 1 or n > 26:
             raise ValueError("board size must be in 1..26")
         self.n = n
+        self.swap = swap            # swap (pie) rule enabled
         self.cells = [EMPTY] * (n * n)
         self.to_move = RED
         self.winner = EMPTY
@@ -108,27 +126,40 @@ class HexBoard(object):
 
     # -- moves --------------------------------------------------------------
 
+    def can_swap(self):
+        """True when Blue may answer Red's first stone with SWAP."""
+        return self.swap and len(self.moves) == 1 and not self.winner
+
     def legal_moves(self):
         if self.winner:
             return []
-        return [i for i, v in enumerate(self.cells) if v == EMPTY]
+        moves = [i for i, v in enumerate(self.cells) if v == EMPTY]
+        if self.can_swap():
+            moves.append(SWAP)
+        return moves
 
     def is_legal(self, cell):
+        if cell == SWAP:
+            return self.can_swap()
         return (not self.winner and isinstance(cell, int)
                 and 0 <= cell < len(self.cells) and self.cells[cell] == EMPTY)
 
-    def play(self, cell):
-        """Place a stone for the side to move.  Returns the winner (or EMPTY)."""
-        if self.winner:
-            raise IllegalMove("game is already over (%s won)" % COLOR_NAMES[self.winner])
-        if not isinstance(cell, int) or not 0 <= cell < len(self.cells):
-            raise IllegalMove("cell %r is off the board" % (cell,))
-        if self.cells[cell] != EMPTY:
-            raise IllegalMove("cell %s is occupied" % cell_name(self.n, cell))
-        color = self.to_move
+    def _play_swap(self):
+        if not self.can_swap():
+            raise IllegalMove("swap is only allowed as Blue's first move "
+                              "when the swap rule is on")
+        first = self.moves[0]
         n = self.n
-        self.cells[cell] = color
-        self.moves.append(cell)
+        self.cells = [EMPTY] * (n * n)
+        self._parent = list(range(n * n + 4))
+        self.cells[transpose(n, first)] = BLUE
+        self._connect(transpose(n, first), BLUE)
+        self.moves.append(SWAP)
+        self.to_move = RED
+        return self.winner
+
+    def _connect(self, cell, color):
+        n = self.n
         r, c = divmod(cell, n)
         if color == RED:
             if c == 0:
@@ -143,6 +174,21 @@ class HexBoard(object):
         for nb in self._neighbors[cell]:
             if self.cells[nb] == color:
                 self._union(cell, nb)
+
+    def play(self, cell):
+        """Place a stone for the side to move.  Returns the winner (or EMPTY)."""
+        if self.winner:
+            raise IllegalMove("game is already over (%s won)" % COLOR_NAMES[self.winner])
+        if cell == SWAP:
+            return self._play_swap()
+        if not isinstance(cell, int) or not 0 <= cell < len(self.cells):
+            raise IllegalMove("cell %r is off the board" % (cell,))
+        if self.cells[cell] != EMPTY:
+            raise IllegalMove("cell %s is occupied" % cell_name(self.n, cell))
+        color = self.to_move
+        self.cells[cell] = color
+        self.moves.append(cell)
+        self._connect(cell, color)
         if color == RED and self.connected(self.LEFT, self.RIGHT):
             self.winner = RED
         elif color == BLUE and self.connected(self.TOP, self.BOTTOM):
@@ -153,6 +199,7 @@ class HexBoard(object):
     def copy(self):
         b = HexBoard.__new__(HexBoard)
         b.n = self.n
+        b.swap = self.swap
         b.cells = list(self.cells)
         b.to_move = self.to_move
         b.winner = self.winner
@@ -163,8 +210,8 @@ class HexBoard(object):
         return b
 
     @classmethod
-    def from_moves(cls, n, moves):
-        board = cls(n)
+    def from_moves(cls, n, moves, swap=False):
+        board = cls(n, swap=swap)
         for m in moves:
             board.play(m)
         return board

@@ -92,6 +92,10 @@ This project has three layers:
   full text transcript of every game
 * `selfplay` prints one annotated game; `play` lets you play against the
   engine in the terminal
+* Optional swap (pie) rule (`--swap` on every command): Blue's first move
+  may be `swap`, taking over Red's stone mirrored to (column, row); the
+  search treats SWAP as a move at the root and as Blue's reply when Red
+  opens
 * 28 unit tests, including the strength check: MCTS with 2000 playouts wins
   at least 75% of 20 seeded games against random on 5x5 (in practice 20/20,
   in about 10 s)
@@ -112,8 +116,10 @@ board — each one must land as a steeper win-rate-vs-budget curve on
 * **Playout speed**: profile the flood fill and union-find paths; bar is
       more playouts/s at identical results
 * **Tree reuse between moves** and root parallelism via `multiprocessing`
-* Swap (pie) rule to neutralise the first-move advantage (needed for fair
-      11x11 evaluation, since red currently wins the majority)
+* Swap-aware openings: with `--swap` on, MCTS(1000) as Red still opens
+      too strongly and Blue swaps, so Red wins 9/40 instead of 30/40;
+      Red's search needs enough visits on Blue's SWAP replies to pick
+      balanced openings
 
 ## Requirements
 
@@ -225,6 +231,25 @@ winner: blue (mcts:3000:c=0.4) after 24 moves, 4.61s
 ```
 
 (Saved in [`samples/selfplay_7x7.txt`](samples/selfplay_7x7.txt).)
+
+### Swap rule
+
+`--swap` turns on the pie rule for `tournament`, `selfplay` and `play`.
+It changes the first-move balance a lot on 5x5: in 40 games between
+two MCTS(1000) players (seed 5) Red won 30/40 without it and 9/40 with
+it.
+
+```
+$ python3 -m hexmcts selfplay --size 5 --red mcts:500 --blue mcts:2000 --seed 3 --swap
+5x5 Hex (swap rule): mcts:500 (red, left-right) vs mcts:2000 (blue, top-bottom)
+  1. red  a4    (500 playouts, est. win 73%)
+  2. blue swap  (2000 playouts, est. win 55%)
+  3. red  d2    (500 playouts, est. win 64%)
+  ...
+ 11. red  e1    (winning move)
+...
+winner: red (mcts:500) after 11 moves, 0.49s
+```
 
 ### Play against the engine
 

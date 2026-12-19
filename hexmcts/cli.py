@@ -45,8 +45,9 @@ def cmd_tournament(args, out):
         raise ValueError("a tournament needs at least two agents")
     if len(set(names)) != len(names):
         raise ValueError("agent specs must be unique")
-    out.write("Round robin on %dx%d, %d games per pair, seed %d\n"
-              % (args.size, args.size, args.games, args.seed))
+    out.write("Round robin on %dx%d, %d games per pair, seed %d%s\n"
+              % (args.size, args.size, args.games, args.seed,
+                 ", swap rule" if args.swap else ""))
     out.write("agents: %s\n\n" % ", ".join(names))
     counter = [0]
     w = max(len(n) for n in names)
@@ -60,7 +61,7 @@ def cmd_tournament(args, out):
             out.flush()
 
     standings, pairs, records = round_robin(names, args.size, args.games,
-                                            args.seed, on_game)
+                                            args.seed, on_game, args.swap)
     out.write("\nWins (row agent vs column agent):\n")
     out.write(format_table(names, standings, pairs) + "\n")
     out.write("\nHead-to-head Elo difference (first agent minus second):\n")
@@ -84,7 +85,7 @@ def cmd_tournament(args, out):
 def cmd_selfplay(args, out):
     red = parse_agent(args.red, args.seed * 2 + 1)
     blue = parse_agent(args.blue, args.seed * 2 + 2)
-    rec = play_game(red, blue, args.size)
+    rec = play_game(red, blue, args.size, swap=args.swap)
     out.write(rec.transcript() + "\n")
     return 0
 
@@ -92,10 +93,12 @@ def cmd_selfplay(args, out):
 def cmd_play(args, out, inp=input):
     human = RED if args.color == "red" else BLUE
     engine = MCTS(iterations=args.playouts, c=args.c, seed=args.seed)
-    board = HexBoard(args.size)
+    board = HexBoard(args.size, swap=args.swap)
     out.write("You are %s (%s). Enter cells like c3; 'quit' to stop.\n"
               % (COLOR_NAMES[human],
                  "connect left-right" if human == RED else "connect top-bottom"))
+    if args.swap:
+        out.write("Swap rule on: Blue may answer Red's first stone with 'swap'.\n")
     while not board.winner:
         out.write(board.ascii() + "\n")
         if board.to_move == human:
@@ -146,11 +149,15 @@ def build_parser():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--transcript", help="write every game to this text file")
     p.add_argument("--quiet", action="store_true", help="no per-game lines")
+    p.add_argument("--swap", action="store_true",
+                   help="swap (pie) rule: Blue may take over Red's first stone")
 
     p = sub.add_parser("selfplay", help="play and print one game")
     p.add_argument("--size", type=SIZE, default=7)
     p.add_argument("--red", type=_agent_arg, default="mcts:2000")
     p.add_argument("--blue", type=_agent_arg, default="mcts:2000")
+    p.add_argument("--swap", action="store_true",
+                   help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=0)
 
     p = sub.add_parser("play", help="play against the engine")
@@ -158,6 +165,8 @@ def build_parser():
     p.add_argument("--playouts", type=_int_range(1, what="playouts"), default=3000)
     p.add_argument("--c", type=float, default=1.0, help="UCT exploration constant")
     p.add_argument("--color", choices=["red", "blue"], default="red")
+    p.add_argument("--swap", action="store_true",
+                   help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=None)
     return parser
 
