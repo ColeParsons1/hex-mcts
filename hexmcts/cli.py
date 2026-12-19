@@ -93,7 +93,8 @@ def cmd_selfplay(args, out):
 
 def cmd_play(args, out, inp=input):
     human = RED if args.color == "red" else BLUE
-    engine = MCTS(iterations=args.playouts, c=args.c, seed=args.seed)
+    engine = MCTS(iterations=args.playouts if args.time is None else 10 ** 9,
+                  c=args.c, seed=args.seed, time_limit=args.time, rave=args.rave)
     board = HexBoard(args.size, swap=args.swap)
     out.write("You are %s (%s). Enter cells like c3; 'quit' to stop.\n"
               % (COLOR_NAMES[human],
@@ -205,6 +206,10 @@ def build_parser():
     p.add_argument("--playouts", type=_int_range(1, what="playouts"), default=3000)
     p.add_argument("--c", type=float, default=1.0, help="UCT exploration constant")
     p.add_argument("--color", choices=["red", "blue"], default="red")
+    p.add_argument("--time", type=float, default=None,
+                   help="seconds per engine move (replaces --playouts)")
+    p.add_argument("--rave", type=_int_range(0, what="rave"), default=300,
+                   help="RAVE constant k (0 = plain UCT)")
     p.add_argument("--swap", action="store_true",
                    help="swap (pie) rule: Blue may take over Red's first stone")
     p.add_argument("--seed", type=int, default=None)

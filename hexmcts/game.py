@@ -26,9 +26,9 @@ class MCTSPlayer(object):
     """Wraps :class:`hexmcts.mcts.MCTS` as a player."""
 
     def __init__(self, iterations=1000, c=1.0, seed=None, name=None, reuse=False,
-                 rave=0):
+                 rave=0, time_limit=None):
         self.engine = MCTS(iterations=iterations, c=c, seed=seed, reuse=reuse,
-                           rave=rave)
+                           rave=rave, time_limit=time_limit)
         self.name = name or ("mcts:%d" % iterations if c == 1.0
                              else "mcts:%d:c=%g" % (iterations, c))
         self._last = None
@@ -52,7 +52,9 @@ def parse_agent(spec, seed=None):
     ``random``, ``mcts:2000``, ``mcts:2000:c=0.5`` (exploration constant)
     or ``mcts:2000:reuse`` (keep the search tree between moves) or
     ``mcts:2000:rave`` / ``mcts:2000:rave=K`` (RAVE, default K=300); options
-    can be combined, e.g. ``mcts:2000:c=0.5:reuse``.
+    can be combined, e.g. ``mcts:2000:c=0.5:reuse``.  ``t=SECONDS`` adds a
+    per-move time limit; with no playout count (``mcts::t=0.5``) the clock
+    alone decides.  Timed games are not reproducible from the seed.
     """
     parts = spec.strip().lower().split(":")
     kind = parts[0]
@@ -60,9 +62,10 @@ def parse_agent(spec, seed=None):
         return RandomPlayer(seed)
     if kind == "mcts":
         try:
-            iterations = int(parts[1]) if len(parts) > 1 and parts[1] else 1000
+            iterations = int(parts[1]) if len(parts) > 1 and parts[1] else None
         except ValueError:
             raise ValueError("playout count must be an integer in %r" % spec)
+        time_limit = None
         c = 1.0
         reuse = False
         rave = 0
@@ -74,6 +77,12 @@ def parse_agent(spec, seed=None):
                 rave = 300
                 continue
             key, _, value = extra.partition("=")
+            if key == "t" and value:
+                try:
+                    time_limit = float(value)
+                except ValueError:
+                    raise ValueError("t must be a number of seconds in %r" % spec)
+                continue
             if key == "rave" and value:
                 try:
                     rave = int(value)
@@ -86,7 +95,10 @@ def parse_agent(spec, seed=None):
                 c = float(value)
             except ValueError:
                 raise ValueError("c must be a number in %r" % spec)
-        player = MCTSPlayer(iterations, c, seed, reuse=reuse, rave=rave)
+        if iterations is None:
+            iterations = 10 ** 9 if time_limit is not None else 1000
+        player = MCTSPlayer(iterations, c, seed, reuse=reuse, rave=rave,
+                            time_limit=time_limit)
         player.name = spec.strip()
         return player
     raise ValueError("unknown agent spec %r (use random, mcts:N, mcts:N:c=X "

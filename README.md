@@ -88,7 +88,9 @@ This project has three layers:
 * Per-move statistics: visits and estimated win rate for every root move
 * Agent spec strings: `random`, `mcts:2000`, `mcts:2000:c=0.4`,
   `mcts:2000:reuse` (keep the subtree for the moves played since the last
-  search), `mcts:2000:rave` or `mcts:2000:rave=K` (RAVE)
+  search), `mcts:2000:rave` or `mcts:2000:rave=K` (RAVE), and a per-move
+  clock: `mcts::t=0.5` (time only) or `mcts:5000:t=0.5` (whichever ends
+  first; timed games are not reproducible from the seed)
 * RAVE / all-moves-as-first statistics, blended into UCT selection with
   weight sqrt(k / (3n + k)). It costs about 1.7x per playout (7x7: 13,200
   vs 7,900 playouts/s) but wins anyway: on 7x7 (40 games, seed 3)
@@ -293,7 +295,16 @@ winner: red (mcts:500) after 11 moves, 0.49s
 ### Play against the engine
 
 Cells are named by column letter and 1-based row (`c3`). Use
-`--color blue` to move second.
+`--color blue` to move second. The engine uses RAVE by default
+(`--rave 0` for plain UCT); `--time SECONDS` gives it a clock instead of
+a playout count:
+
+```
+$ python3 -m hexmcts play --size 7 --time 0.5
+...
+red> d4
+engine plays c4 (3401 playouts, est. win 54%)
+```
 
 ```
 $ python3 -m hexmcts play --size 5 --playouts 2000 --seed 4
@@ -306,11 +317,11 @@ You are red (connect left-right). Enter cells like c3; 'quit' to stop.
      5 . . . . .
          (R: left-right, B: top-bottom)
 red> c3
-engine plays e2 (2000 playouts, est. win 48%)
+engine plays d3 (2000 playouts, est. win 54%)
    a b c d e
  1 . . . . .
-  2 . . . . B
-   3 . . R . .
+  2 . . . . .
+   3 . . R B .
     4 . . . . .
      5 . . . . .
          (R: left-right, B: top-bottom)

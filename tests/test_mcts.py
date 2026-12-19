@@ -132,6 +132,21 @@ class RaveTests(unittest.TestCase):
         engine_plain.search(b)
         self.assertEqual(sum(ch.amaf_visits for ch in engine_plain._tree[0].children), 0)
 
+    def test_timed_agent_specs(self):
+        import time
+        p = parse_agent("mcts::t=0.2:rave")
+        self.assertEqual(p.engine.time_limit, 0.2)
+        self.assertEqual(p.engine.rave, 300)
+        start = time.time()
+        r = p.engine.search(HexBoard(7))
+        self.assertLess(time.time() - start, 1.0)
+        self.assertGreater(r.iterations, 10)
+        capped = parse_agent("mcts:50:t=5")
+        self.assertEqual(capped.engine.search(HexBoard(5)).iterations, 50)
+        for bad in ("mcts::t=x", "mcts::t=0", "mcts::t=-1"):
+            with self.assertRaises(ValueError):
+                parse_agent(bad)
+
     def test_rave_specs_and_validation(self):
         self.assertEqual(parse_agent("mcts:100:rave").engine.rave, 300)
         self.assertEqual(parse_agent("mcts:100:rave=50:c=0.5").engine.rave, 50)
